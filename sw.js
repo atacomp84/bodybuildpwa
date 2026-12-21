@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idman-app-v26'; // Sürüm numarası sayfa sonunda (index.html'deki APP_VERSION ile aynı tutun)
+const CACHE_NAME = 'idman-app-v27'; // Sürüm numarası sayfa sonunda (index.html'deki APP_VERSION ile aynı tutun)
 // Sayfa isteği bu süreden uzun sürerse önbellekteki sayfa açılır
 const NAV_TIMEOUT = 2500;
 // Ana dosyalar
@@ -97,18 +97,18 @@ self.addEventListener('fetch', event => {
   // sayfa hemen açılır; ağ isteği arka planda sürer ve gelince önbelleği günceller (bir sonraki açılışta yeni sürüm).
   // Zaman sınırı yokken zayıf ağda uygulama logoda 20-40 sn bekliyordu.
   if (event.request.mode === 'navigate') {
+    // Sunucu hata sayfası (404/5xx) döndürürse önbellekteki çalışan sürüm tercih edilir
     const network = fetch(event.request).then(async res => {
-      if (res.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(event.request, res.clone());
-      }
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const cache = await caches.open(CACHE_NAME);
+      await cache.put(event.request, res.clone());
       return res;
     });
     event.waitUntil(network.catch(() => {}));
     event.respondWith(
       (async () => {
         const cached = (await caches.match(event.request)) || (await caches.match('./index.html'));
-        if (!cached) return network; // ilk kurulumdan önce önbellek boş: ağı bekle
+        if (!cached) return network.catch(() => fetch(event.request)); // ilk kurulum: önbellek boş, ağ ne verirse
         const timeout = new Promise(resolve => setTimeout(() => resolve(cached), NAV_TIMEOUT));
         try {
           return await Promise.race([network, timeout]);
@@ -136,7 +136,8 @@ self.addEventListener('fetch', event => {
         
         // 3. Ağı yanıtını alırsak, önbelleğe ekle ve döndür
         // Sadece 'GET' isteklerini ve başarılı (200) yanıtları önbelleğe al
-        if (event.request.method === 'GET' && networkResponse.status === 200) {
+        // Sorgu parametreli istekler (ör. bağlantı denetimi) önbelleği doldurmasın
+        if (event.request.method === 'GET' && networkResponse.status === 200 && !new URL(event.request.url).search) {
             const cache = await caches.open(CACHE_NAME);
             // Yanıtı klonla, çünkü hem cache'e hem tarayıcıya gidecek
             await cache.put(event.request, networkResponse.clone());
@@ -175,6 +176,12 @@ self.addEventListener('activate', event => {
   );
   // Resimleri arka planda önbelleğe al (çevrimdışı kullanım için); etkinleşmeyi geciktirmez
   precacheImages();
+});
+
+// Sayfa her açılışta bunu ister: activate'teki indirme, service worker boşta kalıp kapatılınca yarım kalıyordu.
+// waitUntil, indirme bitene kadar service worker'ı ayakta tutar; zaten önbellekte olanlar atlanır.
+self.addEventListener('message', event => {
+  if (event.data === 'precache') event.waitUntil(precacheImages());
 });
 
 async function precacheImages() {

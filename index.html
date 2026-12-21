@@ -38,7 +38,9 @@
               // Telefon yüklü uygulamayı arka planda canlı tutar; simgeye dokununca sayfa yeniden yüklenmez,
               // kaldığı yerden devam eder. Bu yüzden 'load' anındaki kontrol yetmiyordu: eski sürüm günlerce kalıyordu.
               // Uygulama her öne geldiğinde ve açıkken yarım saatte bir yeni sürüm ara; bulunursa controllerchange yeniler.
-              const check = () => reg.update().catch(() => {});
+              const check = () => reg && reg.update().catch(() => {});
+              // Hareket resimlerini çevrimdışı kullanım için indirmeye devam et (yarım kaldıysa tamamlanır)
+              navigator.serviceWorker.ready.then(r => r.active && r.active.postMessage('precache')).catch(() => {});
               document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
               setInterval(check, 30 * 60 * 1000);
             })
@@ -608,10 +610,10 @@
     </div>
 
     <!-- DİNLENME ZAMANLAYICISI -->
-    <div class="timer" id="timer" role="status" aria-live="polite">
+    <div class="timer" id="timer">
         <div class="timer-row">
             <div class="timer-time" id="timerTime">0:00</div>
-            <div class="timer-label"><span id="timerState">Dinlenme</span><b id="timerName"></b></div>
+            <div class="timer-label"><span id="timerState" role="status" aria-live="polite">Dinlenme</span><b id="timerName"></b></div>
             <div class="timer-btns">
                 <button id="timerMinus" aria-label="15 saniye azalt">−15</button>
                 <button id="timerPlus" aria-label="15 saniye ekle">+15</button>
@@ -786,7 +788,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 26, date: '21 Aralık 2026' };
+        const APP_VERSION = { number: 27, date: '21 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -808,6 +810,15 @@
             const btn = e.currentTarget;
             btn.disabled = true;
             btn.textContent = 'Denetleniyor…';
+            // Ağ yoksa (operatör engeli, salonda çekim yok) önbelleği silme: uygulama hiç açılamaz hale gelirdi
+            try {
+                const r = await fetch('./manifest.json?online=' + Date.now(), { cache: 'no-store' });
+                if (!r.ok) throw new Error();
+            } catch (err) {
+                btn.textContent = 'Bağlantı yok · mevcut sürüm korundu';
+                setTimeout(() => { btn.disabled = false; btn.textContent = 'Güncellemeyi denetle'; }, 4000);
+                return;
+            }
             try {
                 const reg = await navigator.serviceWorker.getRegistration();
                 if (reg) await reg.update();
@@ -933,6 +944,7 @@
         }
         function saveDone(dayId, set) { store.set('done:' + dayId, { date: todayKey(), sets: [...set] }); }
 
+        const num = v => parseFloat(String(v).replace(',', '.')); // "47,5" ve "47.5" ikisi de sayı
         const fmtKg = n => String(Math.round(n * 2) / 2).replace('.', ',');
         const fmtRest = s => s >= 60 ? (s % 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} dk` : `${s / 60} dk`) : `${s} sn`;
         const fmtClock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -947,7 +959,7 @@
         const isBeginner = () => !!beginStart();
         const beginDays = () => Math.max(0, Math.round((new Date(todayKey()) - new Date(beginStart())) / 864e5));
         const setCount = ex => isLight() || isBeginner() ? Math.min(ex.sets, 2) : ex.sets;
-        const lightKg = w => { const n = parseFloat(String(w).replace(',', '.')); return n > 0 ? fmtKg(Math.max(0.5, n * 0.8)) : ''; };
+        const lightKg = w => { const n = num(w); return n > 0 ? fmtKg(Math.max(0.5, n * 0.8)) : ''; };
         const setsOf = ex => Array.from({ length: setCount(ex) }, (_, i) => String(i + 1)).concat(ex.backoff && !isLight() ? ['B'] : []);
         const totalSets = day => day.exercises.reduce((n, ex) => n + setsOf(ex).length, 0);
         // Sadece şu an geçerli setler sayılır: hafif gün / başlangıç açılınca artakalan 3. set işaretleri toplamı bozmasın
@@ -1058,12 +1070,13 @@
             const what = [p.w ? `${p.w} kg` : '', p.r ? `${p.r} ${ex.noWeight ? '' : 'tekrar'}`.trim() : ''].filter(Boolean).join(' × ');
             if (!what) return '';
             const max = repsMax(ex);
-            const up = !ex.noWeight && +p.w > 0 && max && +p.r >= max;
+            const pw = num(p.w), pr = num(p.r);
+            const up = !ex.noWeight && pw > 0 && max && pr >= max;
             const today = p.date === todayKey();
             const when = new Date(p.date + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
-            const step = +p.w >= 60 ? 5 : +p.w >= 15 ? 2.5 : 1; // yeni başlayana büyük sıçrama yok
+            const step = pw >= 60 ? 5 : pw >= 15 ? 2.5 : 1; // yeni başlayana büyük sıçrama yok
             const head = today ? 'Bugün kaydedildi' : `Geçen sefer (${when})`;
-            const tip = up ? ` · üst sınıra ulaştınız, ${today ? 'sonraki antrenmanda' : 'bugün'} <b>${fmtKg(+p.w + step)} kg</b> deneyin` : '';
+            const tip = up ? ` · üst sınıra ulaştınız, ${today ? 'sonraki antrenmanda' : 'bugün'} <b>${fmtKg(pw + step)} kg</b> deneyin` : '';
             return `<p class="prev${up ? ' up' : ''}">${up ? ICON.up : ICON.history}<span>${head}: <b>${esc(what)}</b>${tip}</span></p>`;
         }
 
@@ -1084,7 +1097,6 @@
             const t = e.target.closest('.tab');
             if (!t || t.dataset.id === activeId) return;
             activeId = t.dataset.id;
-            store.set('activeDay', activeId);
             render();
             const bar = document.querySelector('.tabs-bar');
             if (bar.getBoundingClientRect().top <= 0) window.scrollTo({ top: bar.offsetTop, behavior: 'smooth' });
@@ -1192,7 +1204,7 @@
                         <div class="set-btns">
                             ${sets.map(s => `<button class="set-btn${s === 'B' ? ' bo' : ''}" data-set="${s}" aria-pressed="${done.has(`${i}-${s}`)}" title="${s === 'B' ? 'Back-off set' : s + '. set'}">${s === 'B' ? 'B-off' : s}</button>`).join('')}
                         </div>
-                        ${ex.noWeight ? '' : `<label class="weight">Ağırlık <input type="number" inputmode="decimal" step="0.5" min="0" placeholder="${wHint}" value="${esc(fw)}" data-w> kg</label>`}
+                        ${ex.noWeight ? '' : `<label class="weight">Ağırlık <input type="text" inputmode="decimal" autocomplete="off" placeholder="${wHint}" value="${esc(fw)}" data-w> kg</label>`}
                         <label class="weight reps" title="Son sette kaç tekrar / saniye yaptınız?">${ex.noWeight ? 'Tekrar / sn' : 'Tekrar'} <input type="number" inputmode="numeric" min="0" placeholder="—" value="${esc(fr)}" data-r></label>
                     </div>
                     <details class="alts">
@@ -1216,7 +1228,7 @@
             ring.style.strokeDashoffset = 169.6 * (1 - frac);
             ring.setAttribute('stroke', setsDone ? 'var(--green)' : 'var(--accent)');
             document.getElementById('ringTxt').textContent = pct + '%';
-            const last = lastDone ? ` · Son: ${new Date(lastDone).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}` : '';
+            const last = lastDone ? ` · Son: ${new Date(lastDone + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}` : '';
             document.getElementById('progressTxt').textContent = setsDone
                 ? 'Harika! Bugünkü antrenman tamamlandı 💪 İsterseniz 10-15 dk sakin yürüyüş.'
                 : `${n} / ${total} set · ısınma ${warmDone() ? '✓' : '–'}${last}`;
@@ -1230,12 +1242,14 @@
         function syncDay(day) {
             const done = getDone(day.id);
             if (!isLight()) day.exercises.forEach((ex, i) => { if (exDone(day, done, i)) savePrev(day, i); });
-            const finished = doneCount(day, done) === totalSets(day);
-            if (finished) store.set('last:' + day.id, todayKey());
-            recordDay(day, finished);
+            recordDay(day, doneCount(day, done) === totalSets(day));
         }
         // Günü bitirince takvime yaz; bitmediyse (işaret geri alındıysa) sil
         function recordDay(day, finished) {
+            // "Son" tarihi: gün bugün bitince bugüne çekilir; sıfırlanır / geri alınırsa önceki tarihe döner
+            const last = store.get('last:' + day.id, null);
+            if (finished && last !== todayKey()) { store.set('lastBefore:' + day.id, last); store.set('last:' + day.id, todayKey()); }
+            else if (!finished && last === todayKey()) store.set('last:' + day.id, store.get('lastBefore:' + day.id, null));
             const key = 'hist:' + todayKey();
             const h = store.get(key, null);
             if (finished) store.set(key, { day: day.id, walk: !!(h && h.walk), light: isLight() });
@@ -1263,9 +1277,7 @@
                 // Hafif günde saklanmaz: düşük kilo/az set bir sonraki öneriyi bozmasın.
                 if (allDone && !isLight()) savePrev(day, i);
                 const n = doneCount(day, done);
-                const finished = n === totalSets(day);
-                if (finished) store.set('last:' + day.id, todayKey());
-                recordDay(day, finished);
+                recordDay(day, n === totalSets(day));
                 updateProgress(day, store.get('last:' + day.id, null));
                 if (on) {
                     timer.prime(); // ses, kullanıcı dokunuşu sırasında açılmalı (iPhone)
