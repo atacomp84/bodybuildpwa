@@ -298,10 +298,10 @@
             margin-top: 14px; padding: 10px 12px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface); color: var(--muted);
             transition: border-color .2s, background .2s;
         }
-        .light-btn svg { grid-row: 1 / 3; color: var(--faint); }
-        .light-btn b { color: var(--text); font-size: .9rem; }
+        .light-btn svg { grid-column: 1; grid-row: 1 / 3; color: var(--faint); }
+        .light-btn b { grid-column: 2; color: var(--text); font-size: .9rem; }
         .light-btn small { grid-column: 2; font-size: .76rem; }
-        .light-btn .switch { grid-row: 1 / 3; width: 42px; height: 24px; border-radius: 999px; background: var(--surface-3); position: relative; transition: background .2s; }
+        .light-btn .switch { grid-column: 3; grid-row: 1 / 3; width: 42px; height: 24px; border-radius: 999px; background: var(--surface-3); position: relative; transition: background .2s; }
         .light-btn .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: left .2s; }
         .light-btn[aria-pressed="true"] { border-color: var(--warm-border); background: var(--warm-bg); }
         .light-btn[aria-pressed="true"] svg { color: var(--warm-ico); }
@@ -310,6 +310,10 @@
         .meta.light-kg { color: var(--warm-ico); background: var(--warm-bg); border-color: var(--warm-border); }
         .meta.sets s { color: var(--faint); font-weight: 500; }
         .hist-day.light { opacity: .45; }
+        .light-btn + .light-btn { margin-top: 8px; }
+        .light-btn.begin[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
+        .light-btn.begin[aria-pressed="true"] svg { color: var(--accent); }
+        .light-btn.begin[aria-pressed="true"] .switch { background: var(--accent); }
         .walk-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: .82rem; font-weight: 700; border: 1.5px solid var(--green); background: transparent; color: var(--green); }
         .walk-btn[aria-pressed="true"] { background: var(--green); color: #fff; }
 
@@ -509,7 +513,7 @@
                 <p>Kas gelişimi için "Aşamalı Yüklenme" şarttır, ama <strong>yavaş ve sakin</strong>. <strong class="hl">"Çift Yükseltme"</strong> metodunu kullanın:</p>
                 <ol class="steps">
                     <li><i>1</i><span>Her sette <strong>2-3 tekrar daha yapabilecekken durun</strong> (RIR 2-3). Hiçbir seti tükenene kadar götürmeyin; tükenişe giden setler tansiyonu belirgin şekilde daha çok yükseltir.</span></li>
-                    <li><i>★</i><span><strong>İlk 3 hafta:</strong> her harekette 2 set yeterli (gün başlığındaki <strong>Hafif gün</strong> anahtarı bunu yapar). Yeni başlayanda az set de kas kazandırır; önce form ve alışkanlık.</span></li>
+                    <li><i>★</i><span><strong>İlk 3 hafta:</strong> her harekette 2 set yeterli. Gün başlığındaki <strong>Başlangıç dönemi</strong> anahtarını açın: ağırlık normal kalır, kayıtlar ve artırma önerileri çalışır. 3 hafta dolunca kapatın. Yeni başlayanda az set de kas kazandırır; önce form ve alışkanlık.</span></li>
                     <li><i>2</i><span>Tekrar aralığının üst sınırına (ör. 12) tüm setlerde rahatça ulaşınca ağırlığı <strong>1-2,5 kg</strong> artırın.</span></li>
                     <li><i>3</i><span>Kartlardaki <strong>kg</strong> ve <strong>tekrar</strong> kutularına yazın. Tüm setleri bitirince uygulama bunu "geçen sefer" olarak saklar ve üst sınıra ulaştıysanız bir sonraki antrenmanda <strong>ağırlığı artırmanızı önerir</strong>.</span></li>
                 </ol>
@@ -755,7 +759,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 23, date: '3 Kasım 2026' };
+        const APP_VERSION = { number: 24, date: '21 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -784,7 +788,7 @@
                 await new Promise(r => setTimeout(r, 4000));
                 // Hâlâ buradaysak: sadece bu uygulamanın önbelleğini sil, kaydı kaldır, ağdan taze yükle
                 btn.textContent = 'Yenileniyor…';
-                for (const k of await caches.keys()) await caches.delete(k);
+                for (const k of await caches.keys()) if (k.startsWith('idman-app-v')) await caches.delete(k);
                 if (reg) await reg.unregister();
             } catch (err) {}
             location.reload();
@@ -800,6 +804,7 @@
             up: '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19V5m0 0-6 6m6-6 6 6"/></svg>',
             history: '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2m6-2a10 10 0 1 1-20 0 10 10 0 0 1 20 0Z"/></svg>',
             feather: '<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5l6.74-6.76ZM16 8 2 22m15.5-7H9"/></svg>',
+            flag: '<svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3v1.5M3 21v-6m0 0 2.77-.693a9 9 0 0 1 6.208.682l.108.054a9 9 0 0 0 6.086.71l3.114-.732a48.524 48.524 0 0 1-.005-10.499l-3.11.732a9 9 0 0 1-6.085-.711l-.108-.054a9 9 0 0 0-6.208-.682L3 4.5M3 15V4.5"/></svg>',
             walk: '<svg width="15" height="15" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M13 4a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm-3 17 2-6m-3-2 2-5 3 1 3 4m-6-5-3 2-1 4m5-4 1 4 3 3"/></svg>'
         };
         document.getElementById('statMoves').textContent = DAYS.reduce((n, d) => n + d.exercises.length, 0);
@@ -846,11 +851,24 @@
         // Hafif gün: kaygılı / uykusuz günlerde setler en fazla 2, ağırlık %20 az. Günlük anahtar.
         const lightKey = () => 'light:' + todayKey();
         const isLight = () => !!store.get(lightKey(), false);
-        const lightSets = ex => isLight() ? Math.min(ex.sets, 2) : ex.sets;
+        // Başlangıç dönemi: ilk 3 hafta her harekette 2 set; ağırlık normal, kayıt ve artırma önerisi açık.
+        // Değer, dönemin başladığı gün (YYYY-MM-DD) ya da null. Kalıcı ayar (günlük değil).
+        const BEGIN_DAYS = 21;
+        const beginStart = () => store.get('beginner', null);
+        const isBeginner = () => !!beginStart();
+        const beginDays = () => Math.max(0, Math.round((new Date(todayKey()) - new Date(beginStart())) / 864e5));
+        const setCount = ex => isLight() || isBeginner() ? Math.min(ex.sets, 2) : ex.sets;
         const lightKg = w => { const n = parseFloat(String(w).replace(',', '.')); return n > 0 ? fmtKg(Math.max(0.5, n * 0.8)) : ''; };
-        const setsOf = ex => Array.from({ length: lightSets(ex) }, (_, i) => String(i + 1)).concat(ex.backoff && !isLight() ? ['B'] : []);
+        const setsOf = ex => Array.from({ length: setCount(ex) }, (_, i) => String(i + 1)).concat(ex.backoff && !isLight() ? ['B'] : []);
         const totalSets = day => day.exercises.reduce((n, ex) => n + setsOf(ex).length, 0);
+        // Sadece şu an geçerli setler sayılır: hafif gün / başlangıç açılınca artakalan 3. set işaretleri toplamı bozmasın
+        const doneCount = (day, done) => day.exercises.reduce((n, ex, i) => n + setsOf(ex).filter(s => done.has(`${i}-${s}`)).length, 0);
+        const exDone = (day, done, i) => setsOf(day.exercises[i]).every(s => done.has(`${i}-${s}`));
         const exKey = (day, i) => `${day.id}:${day.exercises[i].name}`;
+        // Hafif günde yazılan kilo/tekrar ayrı saklanır (wl:/rl:); normal günün değerlerinin üstüne yazılmaz
+        const fieldKey = (kind, day, i) => `${isLight() ? kind + 'l' : kind}:${exKey(day, i)}`;
+        // "Geçen sefer" kaydı: normal günün kilo/tekrarı (çift yükseltme önerisi için)
+        const savePrev = (day, i) => store.set(`prev:${exKey(day, i)}`, { date: todayKey(), w: store.get(`w:${exKey(day, i)}`, ''), r: store.get(`r:${exKey(day, i)}`, '') });
 
         // Sürüm 18'e kadar kilo/tekrar kart sırasıyla saklanıyordu; bir kez hareket adına taşı
         if (!store.get('keys:byName', false)) {
@@ -870,12 +888,18 @@
         }
 
         // Bugün hangi gün? Antrenman günü değilse sıradakini öner.
-        const wd = new Date().getDay();
-        const todayDay = DAYS.find(d => d.weekday === wd);
-        const nextDay = todayDay || DAYS.find(d => d.weekday > wd) || DAYS[0];
-        document.getElementById('todayPill').textContent = todayDay
-            ? `Bugün: ${todayDay.short} günü`
-            : `Bugün dinlenme · Sıradaki: ${nextDay.weekdayName} (${nextDay.short})`;
+        // Yüklü uygulama arka planda canlı kalır; gün değişince computeToday yeniden çağrılır (bkz. onWake).
+        let todayDay, nextDay, shownDate;
+        function computeToday() {
+            shownDate = todayKey();
+            const wd = new Date().getDay();
+            todayDay = DAYS.find(d => d.weekday === wd);
+            nextDay = todayDay || DAYS.find(d => d.weekday > wd) || DAYS[0];
+            document.getElementById('todayPill').textContent = todayDay
+                ? `Bugün: ${todayDay.short}`
+                : `Bugün dinlenme · Sıradaki: ${nextDay.weekdayName} (${nextDay.short})`;
+        }
+        computeToday();
 
         // Antrenman günüyse o gün, dinlenme günüyse sıradaki gün açılır (pill ile tutarlı).
         let activeId = (todayDay || nextDay).id;
@@ -927,16 +951,19 @@
             if (!what) return '';
             const max = repsMax(ex);
             const up = !ex.noWeight && +p.w > 0 && max && +p.r >= max;
-            const when = new Date(p.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
+            const today = p.date === todayKey();
+            const when = new Date(p.date + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
             const step = +p.w >= 40 ? 5 : +p.w >= 15 ? 2.5 : 1;
-            return `<p class="prev${up ? ' up' : ''}">${up ? ICON.up : ICON.history}<span>Geçen sefer (${when}): <b>${esc(what)}</b>${up ? ` · üst sınıra ulaştınız, bugün <b>${fmtKg(+p.w + step)} kg</b> deneyin` : ''}</span></p>`;
+            const head = today ? 'Bugün kaydedildi' : `Geçen sefer (${when})`;
+            const tip = up ? ` · üst sınıra ulaştınız, ${today ? 'sonraki antrenmanda' : 'bugün'} <b>${fmtKg(+p.w + step)} kg</b> deneyin` : '';
+            return `<p class="prev${up ? ' up' : ''}">${up ? ICON.up : ICON.history}<span>${head}: <b>${esc(what)}</b>${tip}</span></p>`;
         }
 
         // --- Sekmeler ---
         const tabsEl = document.getElementById('tabs');
         function renderTabs() {
             tabsEl.innerHTML = DAYS.map(d => {
-                const pct = Math.round(getDone(d.id).size / totalSets(d) * 100);
+                const pct = Math.round(doneCount(d, getDone(d.id)) / totalSets(d) * 100);
                 return `<button class="tab" role="tab" style="--c:${dayColor(d)}" data-id="${d.id}" aria-selected="${d.id === activeId}">
                     ${todayDay && todayDay.id === d.id ? '<span class="t-today" title="Bugün"></span>' : ''}
                     <span class="t-day">${d.weekdayName}</span>
@@ -985,6 +1012,10 @@
                         ${ICON.feather}<b>Hafif gün</b><small>${isLight() ? 'Açık: 2 set, ağırlık %20 az. Gelmek yeter.' : 'Kötü günde aç: setler 2\'ye, ağırlık %20 aşağı'}</small>
                         <span class="switch"></span>
                     </button>
+                    <button class="light-btn begin" id="beginBtn" aria-pressed="${isBeginner()}" title="İlk 3 hafta: her harekette 2 set; ağırlık normal, kayıt ve artırma önerileri açık">
+                        ${ICON.flag}<b>Başlangıç dönemi</b><small>${beginText()}</small>
+                        <span class="switch"></span>
+                    </button>
                     <div class="day-foot">
                         <span id="progressTxt"></span>
                         <span id="walkSlot"></span>
@@ -997,11 +1028,19 @@
             updateProgress(day, lastDone);
         }
 
+        function beginText() {
+            if (!isBeginner()) return 'İlk 3 hafta için aç: 2 set, ağırlık normal, öneriler çalışır';
+            const d = beginDays();
+            return d >= BEGIN_DAYS ? '3 hafta doldu: kapatıp tam set sayısına geçebilirsiniz' : `Açık · ${Math.floor(d / 7) + 1}. hafta: her harekette 2 set`;
+        }
+
         function cardHTML(day, ex, i, done) {
-            const w = store.get(`w:${exKey(day, i)}`, '');
-            const r = store.get(`r:${exKey(day, i)}`, '');
+            const w = store.get(`w:${exKey(day, i)}`, ''); // normal günün kilosu (hafif gün önerisi bundan hesaplanır)
+            const fw = store.get(fieldKey('w', day, i), '');
+            const fr = store.get(fieldKey('r', day, i), '');
+            const wHint = isLight() && lightKg(w) ? '~' + lightKg(w) : '—';
             const sets = setsOf(ex);
-            const allDone = sets.every(s => done.has(`${i}-${s}`));
+            const allDone = exDone(day, done, i);
             return `
             <article class="ex${allDone ? ' done' : ''}" data-i="${i}">
                 <a class="ex-media" href="${ex.video}" target="_blank" rel="noopener noreferrer" aria-label="${esc(ex.name)} videosunu izle">
@@ -1018,7 +1057,7 @@
                         <span class="target">${esc(ex.target)}</span>
                     </div>
                     <div class="meta-row">
-                        <span class="meta sets">${ICON.reps} ${lightSets(ex)} × ${esc(ex.reps)}${isLight() && lightSets(ex) < ex.sets ? ` <s>${ex.sets}</s>` : ''}</span>
+                        <span class="meta sets">${ICON.reps} ${setCount(ex)} × ${esc(ex.reps)}${setCount(ex) < ex.sets ? ` <s>${ex.sets}</s>` : ''}</span>
                         ${isLight() && !ex.noWeight && lightKg(w) ? `<span class="meta light-kg" title="Kayıtlı ağırlığın %80'i">${ICON.feather} ~${lightKg(w)} kg</span>` : ''}
                         ${ex.backoff ? `<span class="meta backoff">+1 × ${ex.backoff} back-off</span>` : ''}
                         <span class="meta rir" title="Her sette 2-3 tekrar daha yapabilecekken durun">2-3 tekrar yedekte</span>
@@ -1031,8 +1070,8 @@
                         <div class="set-btns">
                             ${sets.map(s => `<button class="set-btn${s === 'B' ? ' bo' : ''}" data-set="${s}" aria-pressed="${done.has(`${i}-${s}`)}" title="${s === 'B' ? 'Back-off set' : s + '. set'}">${s === 'B' ? 'B-off' : s}</button>`).join('')}
                         </div>
-                        ${ex.noWeight ? '' : `<label class="weight">Ağırlık <input type="number" inputmode="decimal" step="0.5" min="0" placeholder="—" value="${esc(w)}" data-w> kg</label>`}
-                        <label class="weight reps" title="Son sette kaç tekrar / saniye yaptınız?">${ex.noWeight ? 'Tekrar / sn' : 'Tekrar'} <input type="number" inputmode="numeric" min="0" placeholder="—" value="${esc(r)}" data-r></label>
+                        ${ex.noWeight ? '' : `<label class="weight">Ağırlık <input type="number" inputmode="decimal" step="0.5" min="0" placeholder="${wHint}" value="${esc(fw)}" data-w> kg</label>`}
+                        <label class="weight reps" title="Son sette kaç tekrar / saniye yaptınız?">${ex.noWeight ? 'Tekrar / sn' : 'Tekrar'} <input type="number" inputmode="numeric" min="0" placeholder="—" value="${esc(fr)}" data-r></label>
                     </div>
                     <details class="alts">
                         <summary>${ICON.chevron} Muadiller (${ex.alts.length})</summary>
@@ -1045,11 +1084,11 @@
         }
 
         function updateProgress(day, lastDone) {
-            const done = getDone(day.id);
+            const n = doneCount(day, getDone(day.id));
             const total = totalSets(day);
-            const setsDone = done.size === total;
+            const setsDone = n === total;
             // Halka: setler + ısınma (ısınma da günün parçası)
-            const frac = (done.size + (warmDone() ? 1 : 0)) / (total + 1);
+            const frac = (n + (warmDone() ? 1 : 0)) / (total + 1);
             const pct = Math.round(frac * 100);
             const ring = document.getElementById('ringFill');
             ring.style.strokeDashoffset = 169.6 * (1 - frac);
@@ -1058,12 +1097,20 @@
             const last = lastDone ? ` · Son: ${new Date(lastDone).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}` : '';
             document.getElementById('progressTxt').textContent = setsDone
                 ? 'Harika! Bugünkü antrenman tamamlandı 💪 Şimdi 30 dk sakin yürüyüş.'
-                : `${done.size} / ${total} set · ısınma ${warmDone() ? '✓' : '–'}${last}`;
+                : `${n} / ${total} set · ısınma ${warmDone() ? '✓' : '–'}${last}`;
             const h = store.get('hist:' + todayKey(), null);
             document.getElementById('walkSlot').innerHTML = setsDone
                 ? `<button class="walk-btn" id="walkBtn" aria-pressed="${!!(h && h.walk)}">${ICON.walk} ${h && h.walk ? 'Yürüyüş yapıldı' : 'Yürüyüşü yaptım'}</button>` : '';
             const bar = tabsEl.querySelector(`[data-id="${day.id}"] .t-bar`);
-            if (bar) bar.style.width = Math.round(done.size / total * 100) + '%';
+            if (bar) bar.style.width = Math.round(n / total * 100) + '%';
+        }
+        // Set sayısı değişince (hafif gün / başlangıç anahtarı) günün durumunu yeniden değerlendir
+        function syncDay(day) {
+            const done = getDone(day.id);
+            if (!isLight()) day.exercises.forEach((ex, i) => { if (exDone(day, done, i)) savePrev(day, i); });
+            const finished = doneCount(day, done) === totalSets(day);
+            if (finished) store.set('last:' + day.id, todayKey());
+            recordDay(day, finished);
         }
         // Günü bitirince takvime yaz; bitmediyse (işaret geri alındıysa) sil
         function recordDay(day, finished) {
@@ -1087,21 +1134,24 @@
                 on ? done.add(key) : done.delete(key);
                 saveDone(day.id, done);
                 setBtn.setAttribute('aria-pressed', on);
-                const allDone = setsOf(ex).every(s => done.has(`${i}-${s}`));
+                const allDone = exDone(day, done, i);
                 card.classList.toggle('done', allDone);
                 // Hareket bitince bugünkü kilo/tekrar "geçen sefer" olarak saklanır (çift yükseltme önerisi için).
+                // Tekrar sayısı genelde düğmeden sonra yazılır; input işleyicisi kaydı o zaman da günceller.
                 // Hafif günde saklanmaz: düşük kilo/az set bir sonraki öneriyi bozmasın.
-                if (allDone && !isLight()) store.set(`prev:${exKey(day, i)}`, { date: todayKey(), w: store.get(`w:${exKey(day, i)}`, ''), r: store.get(`r:${exKey(day, i)}`, '') });
-                const finished = done.size === totalSets(day);
+                if (allDone && !isLight()) savePrev(day, i);
+                const n = doneCount(day, done);
+                const finished = n === totalSets(day);
                 if (finished) store.set('last:' + day.id, todayKey());
                 recordDay(day, finished);
                 updateProgress(day, store.get('last:' + day.id, null));
                 if (on) {
+                    timer.prime(); // ses, kullanıcı dokunuşu sırasında açılmalı (iPhone)
                     if (navigator.vibrate) navigator.vibrate(30);
                     // Back-off ve izolasyon setlerinde kısa, ana setlerde hareketin dinlenmesi
                     const rest = setBtn.dataset.set === 'B' ? 90 : ex.rest;
                     if (!allDone) timer.start(rest, ex.name);
-                    else if (done.size < totalSets(day)) timer.start(rest, 'Sıradaki harekete geç');
+                    else if (n < totalSets(day)) timer.start(rest, 'Sıradaki harekete geç');
                     else timer.stop();
                 }
                 return;
@@ -1109,6 +1159,7 @@
             const restBtn = e.target.closest('[data-rest]');
             if (restBtn) {
                 const ex = day.exercises[+restBtn.closest('.ex').dataset.i];
+                timer.prime();
                 timer.start(+restBtn.dataset.rest, ex.name);
                 return;
             }
@@ -1117,7 +1168,15 @@
                 store.set(lightKey(), !isLight());
                 if (navigator.vibrate) navigator.vibrate(20);
                 // Gün bitmiş sayılıyorsa (az setle) takvim kaydını da güncelle
-                recordDay(day, getDone(day.id).size >= totalSets(day));
+                syncDay(day);
+                render();
+                return;
+            }
+            const begin = e.target.closest('#beginBtn');
+            if (begin) {
+                store.set('beginner', isBeginner() ? null : todayKey());
+                if (navigator.vibrate) navigator.vibrate(20);
+                syncDay(day);
                 render();
                 return;
             }
@@ -1146,10 +1205,15 @@
             }
         });
         view.addEventListener('input', e => {
-            const i = e.target.closest('.ex')?.dataset.i;
+            const card = e.target.closest('.ex');
+            if (!card) return;
+            const i = +card.dataset.i;
             const day = DAYS.find(d => d.id === activeId);
-            if (e.target.matches('[data-w]')) store.set(`w:${exKey(day, i)}`, e.target.value);
-            else if (e.target.matches('[data-r]')) store.set(`r:${exKey(day, i)}`, e.target.value);
+            if (e.target.matches('[data-w]')) store.set(fieldKey('w', day, i), e.target.value);
+            else if (e.target.matches('[data-r]')) store.set(fieldKey('r', day, i), e.target.value);
+            else return;
+            // Hareket bugün zaten bittiyse, sonradan yazılan kilo/tekrar da "geçen sefer" kaydına girsin
+            if (!isLight() && exDone(day, getDone(day.id), i)) savePrev(day, i);
         });
 
         // --- Dinlenme zamanlayıcısı ---
@@ -1161,9 +1225,20 @@
             const nameEl = document.getElementById('timerName');
             let end = 0, total = 0, tick = null, hideT = null;
 
+            // Tek ses bağlamı: her bipte yenisini açmak telefonlarda birkaç düzine setten sonra sesi kesiyordu.
+            // prime() set düğmesine dokunurken çağrılır; iPhone sesi ancak bir dokunuş sırasında açar.
+            let actx = null;
+            function prime() {
+                try {
+                    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+                    if (actx.state === 'suspended') actx.resume();
+                } catch (e) {}
+                return actx;
+            }
             function beep() {
                 try {
-                    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const ctx = prime();
+                    if (!ctx) return;
                     [0, .25, .5].forEach(t => {
                         const o = ctx.createOscillator(), g = ctx.createGain();
                         o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
@@ -1207,11 +1282,12 @@
             function resume() {
                 const t = store.get('timer', null);
                 if (!t) return;
-                if (Date.now() - t.end > 120000) { store.set('timer', null); return; }
+                // Süresi dolmuşsa yeniden "Hazır" uyarısı / titreşim verme, sessizce kapat
+                if (t.end <= Date.now()) { store.set('timer', null); return; }
                 total = t.total; end = t.end;
                 show(t.label);
                 update();
-                if (end > Date.now()) tick = setInterval(update, 250);
+                tick = setInterval(update, 250);
             }
             function adjust(d) {
                 if (!tick) {
@@ -1231,8 +1307,19 @@
             document.getElementById('timerMinus').onclick = () => adjust(-15);
             document.getElementById('timerSkip').onclick = stop;
             resume();
-            return { start, stop };
+            return { start, stop, prime };
         })();
+
+        // Uygulama arka planda canlı kalıp ertesi gün öne gelirse: bugünü yeniden hesapla, günün sekmesini aç
+        function onWake() {
+            if (todayKey() === shownDate) return;
+            computeToday();
+            activeId = (todayDay || nextDay).id;
+            paintWarm();
+            render();
+        }
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') onWake(); });
+        setInterval(onWake, 60 * 1000);
 
         render();
     </script>
@@ -1253,13 +1340,17 @@
         const installBtn = document.getElementById('installPwaBtn');
         const cancelBtn = document.getElementById('cancelPwaBtn');
         const hideInstall = () => { installModal.classList.remove('open'); deferredPrompt = null; };
+        // "Daha Sonra" / "Anladım" 14 gün hatırlanır; her açılışta tekrar sorulmaz
+        const INSTALL_SNOOZE = 14 * 864e5;
+        const installSnoozed = () => Date.now() - (store.get('installLater', 0) || 0) < INSTALL_SNOOZE;
+        const snoozeInstall = () => { store.set('installLater', Date.now()); hideInstall(); };
 
         // Chrome/Edge için 'beforeinstallprompt' olayını dinle
         window.addEventListener('beforeinstallprompt', (e) => {
             e.preventDefault();
             deferredPrompt = e;
             window.pwaInstallPromptFired = true;
-            installModal.classList.add('open');
+            if (!installSnoozed()) installModal.classList.add('open');
         });
 
         installBtn.addEventListener('click', async () => {
@@ -1271,15 +1362,15 @@
                 deferredPrompt = null;
             }
         });
-        cancelBtn.addEventListener('click', hideInstall);
-        installModal.addEventListener('click', (e) => { if (e.target === installModal) hideInstall(); });
+        cancelBtn.addEventListener('click', snoozeInstall);
+        installModal.addEventListener('click', (e) => { if (e.target === installModal) snoozeInstall(); });
         window.addEventListener('appinstalled', () => { console.log('İdman uygulaması başarıyla yüklendi!'); hideInstall(); });
 
         // iOS'ta yükleme talimatlarını göster
         window.addEventListener('load', () => {
             const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) && !window.MSStream;
             const isStandalone = window.navigator.standalone;
-            if (window.pwaInstallPromptFired || !isIOS || isStandalone) return;
+            if (window.pwaInstallPromptFired || !isIOS || isStandalone || installSnoozed()) return;
 
             setTimeout(() => {
                 if (window.pwaInstallPromptFired) return;
