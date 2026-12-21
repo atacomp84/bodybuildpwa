@@ -246,9 +246,9 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
     // resimlerin arka planda önbelleğe girmesini bekle
     const cacheCount = () => p.evaluate(async () => { const k = (await caches.keys()).find(k => k.startsWith('idman-app-v')); return k ? (await (await caches.open(k)).keys()).length : 0; });
-    for (let t = 0; t < 60 && (await cacheCount()) < 44; t++) await p.waitForTimeout(500);
+    for (let t = 0; t < 60 && (await cacheCount()) < 46; t++) await p.waitForTimeout(500);
     const n = await p.evaluate(async () => { const c = await caches.open((await caches.keys())[0]); return (await c.keys()).length; });
-    ok(n >= 44, `önbellekte ${n} dosya (9 ana dosya + 35 resim)`);
+    ok(n >= 46, `önbellekte ${n} dosya (9 ana dosya + 37 resim)`);
     await ctx.setOffline(true);
     await p.reload(); await p.waitForTimeout(500);
     ok((await p.textContent('h1')).includes('İdman'), 'internet yokken açılıyor');

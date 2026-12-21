@@ -688,11 +688,11 @@
         // Yere inilen hareketler (Glute Bridge, Dead Bug, Plank), baş üstü itiş ve dambılla eğimli press ana programdan
         // çıktı; karın için ayakta Pallof Press. Leg Press günün 3. hareketi: nabız önce sakin hareketlerle ısınsın.
         // Dayanak: AHA 2023 (Paluch), ACSM 2009, Ramos-Campo 2024 (tam vücut = bölgesel, hacim eşitken).
-        const PALLOF = { name: 'Pallof Press', target: 'Karın · Kor', video: ysearch('pallof press cable form'),
+        const PALLOF = { name: 'Pallof Press', target: 'Karın · Kor', img: 'Pallof-Press.gif', video: ysearch('pallof press cable form'),
                       sets: 2, reps: '10-12 (her taraf)', rest: 90,
                       tip: 'Ayakta, kablo makinesinin yanında durun. Tutamağı göğsünüzün önünden ileri itin, gövdeyi döndürmeden 2 sn tutun, geri getirin. Hafif ağırlık yeter; yere inmek yok.',
                       breath: 'İterken nefes verin, geri getirirken alın; tutarken de nefes akmaya devam etsin.',
-                      alts: [['Pallof Press (lastikle)', ysearch('pallof press resistance band'), 'Kablo doluysa lastikle aynı hareket', null], ['Dead Bug', ysearch('dead bug exercise form'), 'Yerde, sırtüstü; yere inip kalkmak rahat geldiğinde', 'Dead-Bug.gif']] };
+                      alts: [['Pallof Press (lastikle)', ysearch('pallof press resistance band'), 'Kablo doluysa lastikle aynı hareket', 'Pallof-Press.gif'], ['Dead Bug', ysearch('dead bug exercise form'), 'Yerde, sırtüstü; yere inip kalkmak rahat geldiğinde', 'Dead-Bug.gif']] };
         const legPressTip = 'Koltuğu yatık ayarlayın; dizler karnınıza değmeden, rahat nefes alabildiğiniz noktada dönün. Ayaklar omuz genişliğinde, dizleri en üstte kilitlemeyin.';
         const legPressBreath = 'İterken nefes verin, indirirken alın. Tekrarları sesli saymak nefesin akmasını kolaylaştırır.';
         const DAYS = [
@@ -743,7 +743,7 @@
                     { name: 'Seated Cable Row', target: 'Sırt Kalınlık', img: 'Seated-Cable-Row.gif', video: ys('LyZH4UGdDTc'),
                       sets: 3, reps: '10-12', rest: 120,
                       tip: 'Belden değil, sırttan çekin. Çekiş anında kürek kemiklerini birleştirin, gövde sabit kalsın.',
-                      alts: [['Machine Row (oturarak)', ysearch('seated machine row form'), 'Oturarak, karın sıkışmadan; kablo doluysa', null]] },
+                      alts: [['Machine Row (oturarak)', ysearch('seated machine row form'), 'Oturarak, karın sıkışmadan; kablo doluysa', 'Machine-Row.gif']] },
                     { name: 'Face Pull', target: 'Arka Omuz · Kablo', img: 'f1/Face-Pull.gif', video: yt('IeOqdw9WI90'),
                       sets: 2, reps: '15', rest: 90,
                       tip: 'Baş parmaklar geriyi gösterecek şekilde halatı yüzünüze çekin. Duruş ve omuz sağlığı için.',
@@ -788,7 +788,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 27, date: '21 Aralık 2026' };
+        const APP_VERSION = { number: 28, date: '21 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
