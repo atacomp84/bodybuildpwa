@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idman-app-v25'; // Sürüm numarası sayfa sonunda (index.html'deki APP_VERSION ile aynı tutun)
+const CACHE_NAME = 'idman-app-v26'; // Sürüm numarası sayfa sonunda (index.html'deki APP_VERSION ile aynı tutun)
 // Sayfa isteği bu süreden uzun sürerse önbellekteki sayfa açılır
 const NAV_TIMEOUT = 2500;
 // Ana dosyalar
@@ -31,6 +31,7 @@ const imageUrls = [
     './Machine-Shoulder-Press.gif',
     './Box-Squat.gif',
     './Hip-Thrust.gif',
+    './Hip-Abduction.gif',
     // Hareket ve muadil GIF'leri (index.html'deki DAYS listesiyle aynı tutun)
     './Leg-Press.gif',
     './LEG-EXTENSION.gif',

@@ -314,6 +314,15 @@
         .light-btn.begin[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
         .light-btn.begin[aria-pressed="true"] svg { color: var(--accent); }
         .light-btn.begin[aria-pressed="true"] .switch { background: var(--accent); }
+        .check { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--border); }
+        .check > b { display: block; font-size: .9rem; }
+        .chk-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; font-size: .82rem; color: var(--muted); }
+        .chk-opts { display: flex; gap: 6px; }
+        .chk { min-width: 58px; height: 34px; padding: 0 10px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--surface-2); font-size: .8rem; font-weight: 600; color: var(--muted); }
+        .chk[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+        .chk-tip { margin-top: 10px; padding: 8px 10px; border-radius: 10px; font-size: .8rem; color: var(--text); background: var(--warm-bg); border: 1px solid var(--warm-border); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .hist-bottom { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
+        .hist-bottom .hist-legend { margin-top: 0; }
         .walk-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: .82rem; font-weight: 700; border: 1.5px solid var(--green); background: transparent; color: var(--green); }
         .walk-btn[aria-pressed="true"] { background: var(--green); color: #fff; }
 
@@ -477,7 +486,7 @@
         <div class="stats">
             <div class="stat"><b>3</b><span>gün / hafta</span></div>
             <div class="stat"><b id="statMoves">18</b><span>hareket</span></div>
-            <div class="stat"><b>30 dk</b><span>yürüyüş / antrenman</span></div>
+            <div class="stat"><b>30 dk</b><span>yürüyüş · boş günler</span></div>
         </div>
 
         <!-- Son 4 hafta: hangi günler antrenman ve yürüyüş yapıldı -->
@@ -517,7 +526,7 @@
                 </h3>
                 <p>Kas gelişimi için "Aşamalı Yüklenme" şarttır, ama <strong>yavaş ve sakin</strong>. <strong class="hl">"Çift Yükseltme"</strong> metodunu kullanın:</p>
                 <ol class="steps">
-                    <li><i>1</i><span>Her sette <strong>2-3 tekrar daha yapabilecekken durun</strong> (RIR 2-3). Hiçbir seti tükenene kadar götürmeyin; tükenişe giden setler tansiyonu belirgin şekilde daha çok yükseltir.</span></li>
+                    <li><i>1</i><span>Her sette <strong>2-3 tekrar daha yapabilecekken durun</strong> (RIR 2-3). Hiçbir seti tükenene kadar götürmeyin; yedekte tekrar bırakmak hem rahat hem de kas kazanmak için yeterli.</span></li>
                     <li><i>★</i><span><strong>İlk 3 hafta:</strong> her harekette 2 set yeterli. Gün başlığındaki <strong>Başlangıç dönemi</strong> anahtarını açın: ağırlık normal kalır, kayıtlar ve artırma önerileri çalışır. 3 hafta dolunca kapatın. Yeni başlayanda az set de kas kazandırır; önce form ve alışkanlık.</span></li>
                     <li><i>2</i><span>Tekrar aralığının üst sınırına (ör. 12) tüm setlerde rahatça ulaşınca ağırlığı <strong>1-2,5 kg</strong> artırın.</span></li>
                     <li><i>3</i><span>Kartlardaki <strong>kg</strong> ve <strong>tekrar</strong> kutularına yazın. Tüm setleri bitirince uygulama bunu "geçen sefer" olarak saklar ve üst sınıra ulaştıysanız bir sonraki antrenmanda <strong>ağırlığı artırmanızı önerir</strong>.</span></li>
@@ -526,13 +535,14 @@
             <div class="g-card">
                 <h3>
                     <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" /></svg>
-                    Kalp ve Nefes Güvenliği
+                    Bedeninizi Tanıyın
                 </h3>
+                <p>Egzersizde kalbin hızlanması, terleme ve nefesin sıklaşması <strong>beklenen ve sağlıklı</strong> tepkilerdir: kalbiniz çalıştığını gösteriyor. Dinlenince 1-2 dakikada yatışır.</p>
                 <ol class="steps">
-                    <li><i>1</i><span><strong>Nefesi tutmayın.</strong> Kaldırırken nefes verin, indirirken alın. Nefes tutmak tansiyonu ve nabzı hızla yükseltir.</span></li>
-                    <li><i>2</i><span>Nabzınız ve nefesiniz sakinleşmeden yeni sete başlamayın. Sayaç bittiyse ama hazır değilseniz <strong>+15</strong> ile uzatın.</span></li>
-                    <li><i>3</i><span><strong>Çarpıntı, göğüs ağrısı, baş dönmesi veya nefes darlığında</strong> antrenmanı bırakın, oturun ve sakin nefes alın.</span></li>
-                    <li><i>4</i><span>Antrenman öncesi kafein / pre-workout kullanmayın. Kalp ritmi için doktor kontrolünüzü ihmal etmeyin.</span></li>
+                    <li><i>✓</i><span><strong>Normal olan:</strong> hızlı ama düzenli kalp atışı, terleme, sıcaklık, nefesin hızlanması. Dinlenme sayacıyla birlikte yatışır.</span></li>
+                    <li><i>~</i><span><strong>Sakinleşmek için:</strong> burnunuzdan 4 sn alın, ağzınızdan 6 sn verin. Sayaç bitti ama hazır değilseniz <strong>+15</strong> ile uzatın; acele yok.</span></li>
+                    <li><i>!</i><span><strong>Durup oturun:</strong> göğüs ağrısı ya da baskısı, bayılacak gibi olmak, dinlenince geçmeyen düzensiz / tekleyen çarpıntı. Geçmezse yardım isteyin.</span></li>
+                    <li><i>•</i><span>Antrenmandan önce kafein / pre-workout yok; aç ve susuz gelmeyin. Kardiyoloji kontrolü yaptırmak, salondaki hisleri yorumlarken içinizi rahatlatır.</span></li>
                 </ol>
             </div>
             <div class="g-card">
@@ -555,9 +565,9 @@
                 <div class="cardio">
                     <img src="runninng.jpg" alt="Tempolu yürüyüş" loading="lazy">
                     <div>
-                        <p><strong>Antrenman sonrası 30 dk yürüyüş</strong></p>
-                        <p>Konuşabileceğiniz bir tempoda; nefesiniz kesiliyorsa yavaşlayın. Düzenli yürüyüş, kaygıyı azaltan ve kalbi koruyan en güvenli egzersizdir. Gün bitince <strong class="hl">"Yürüyüşü yaptım"</strong> ile işaretleyin, takvimde görünür.</p>
-                        <p>Keyfiniz yerindeyse uzatabilirsiniz; dinlenme günlerinde kısa bir yürüyüş isteğe bağlıdır.</p>
+                        <p><strong>Antrenman sonrası 10-15 dk, boş günlerde 30 dk yürüyüş</strong></p>
+                        <p>Konuşabileceğiniz bir tempoda; nefesiniz kesiliyorsa yavaşlayın. Düzenli yürüyüş, kaygıyı azaltan ve kalbi koruyan en güvenli egzersizdir. Yürüdüğünüz her gün üstteki takvimde <strong class="hl">"Bugün yürüdüm"</strong> ile işaretleyin.</p>
+                        <p>Antrenman günleri yorgunsanız yürüyüşü kısa tutun; asıl yürüyüş boş günlerin işi.</p>
                     </div>
                 </div>
             </div>
@@ -570,7 +580,7 @@
                     <div class="note"><span class="dot"></span><span><strong class="hl">Önce alışkanlık, sonra beslenme:</strong> (Helms) İlk hedef haftada 3 antrenmanı aksatmamak. Düzen oturduktan sonra <strong>küçük, sürdürülebilir</strong> beslenme değişiklikleri yeter; sert diyet ve kalori saplantısı gerekmez.</span></div>
                     <div class="note"><span class="dot"></span><span><strong class="hl">Form &gt; Ağırlık:</strong> (Athlean-X kuralı) Egoyu kapıda bırakın. Videodaki forma odaklanın, ağırlık zamanla artar.</span></div>
                     <div class="note"><span class="dot"></span><span><strong class="hl">Esneklik:</strong> Yorgunsanız veya formdan emin değilseniz <strong>Muadiller</strong> bölümündeki seçenekleri kullanın. Güvenlik önce gelir.</span></div>
-                    <div class="note"><span class="dot"></span><span><strong class="hl">Kötü gün:</strong> Kaygılı ya da uykusuz bir günde gün başlığındaki <strong>Hafif gün</strong> anahtarını açın: setler 2'ye iner, ağırlık %20 düşer, o gün ağırlık artırma önerisi yapılmaz. Az yapıp gelmek, hiç gelmemekten iyidir.</span></div>
+                    <div class="note"><span class="dot"></span><span><strong class="hl">Kötü gün:</strong> Kaygılı ya da uykusuz bir günde gün başlığındaki <strong>Bugün nasılsınız?</strong> sorusuna cevap verin ya da <strong>Hafif gün</strong> anahtarını açın: setler 2'ye iner, ağırlık %20 düşer, o gün ağırlık artırma önerisi yapılmaz. Az yapıp gelmek, hiç gelmemekten iyidir.</span></div>
                 </div>
             </div>
         </div>
@@ -634,12 +644,12 @@
                 <svg width="26" height="26" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M15.362 5.214A8.252 8.252 0 0 1 12 21 8.25 8.25 0 0 1 6.038 7.047 8.287 8.287 0 0 0 9 9.601a8.983 8.983 0 0 1 3.361-3.867 8.21 8.21 0 0 0 3 .004Z" /><path stroke-linecap="round" stroke-linejoin="round" d="M12 18a3.75 3.75 0 0 0 .495-7.468 3.75 3.75 0 0 0-1.993-2.343A3.75 3.75 0 0 0 12 18Z" /></svg>
                 Antrenman Öncesi Isınma
             </h2>
-            <p class="lead">Bu 10-15 dakikalık rutin, sakatlıkları önler ve performansı artırır.</p>
+            <p class="lead">Bu 10-15 dakikalık rutin eklemleri hazırlar ve nabzı yavaş yavaş yükseltir; ani başlangıçtan çok daha rahat hissettirir.</p>
 
             <div class="phase">
                 <span class="phase-num">1</span>
                 <h3>Hafif Kardiyo <span>5-7 dk</span></h3>
-                <p>Yürüyüş bandı veya bisiklet. Vücut ısısını yükseltmek ve kan akışını hızlandırmak için hafif-orta tempoda, terlemeye başlayana kadar devam edin.</p>
+                <p>Yürüyüş bandı veya bisiklet. Konuşabileceğiniz rahat bir tempoda; vücut ısınsın, nefes hafifçe hızlansın.</p>
             </div>
             <div class="phase">
                 <span class="phase-num">2</span>
@@ -648,8 +658,8 @@
                 <div class="moves">
                     <div class="move"><b>Kol Çevirme</b><span>20 sn ileri, 20 sn geri</span></div>
                     <div class="move"><b>Gövde Döndürme</b><span>15-20 tekrar</span></div>
-                    <div class="move"><b>Bacak Sallama</b><span>Her bacak 10-12</span></div>
-                    <div class="move"><b>Vücut Ağırlığı Squat</b><span>15-20 tekrar</span></div>
+                    <div class="move"><b>Bacak Sallama (tutunarak)</b><span>Her bacak 10-12</span></div>
+                    <div class="move"><b>Sandalyeye Otur-Kalk</b><span>8-10 tekrar, yavaş</span></div>
                 </div>
             </div>
             <div class="phase">
@@ -672,39 +682,44 @@
         const ys = id => 'https://www.youtube.com/shorts/' + id;
         const ysearch = q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q);
 
-        // Program (Sürüm 22, kullanıcının son revizyonu): A ve C'de Leg Press (C'de hafif), B'de Leg Extension + Glute Bridge.
+        // Program (Sürüm 26): sakin ve güvenli bir başlangıç için gözden geçirildi.
+        // Yere inilen hareketler (Glute Bridge, Dead Bug, Plank), baş üstü itiş ve dambılla eğimli press ana programdan
+        // çıktı; karın için ayakta Pallof Press. Leg Press günün 3. hareketi: nabız önce sakin hareketlerle ısınsın.
         // Dayanak: AHA 2023 (Paluch), ACSM 2009, Ramos-Campo 2024 (tam vücut = bölgesel, hacim eşitken).
+        const PALLOF = { name: 'Pallof Press', target: 'Karın · Kor', video: ysearch('pallof press cable form'),
+                      sets: 2, reps: '10-12 (her taraf)', rest: 90,
+                      tip: 'Ayakta, kablo makinesinin yanında durun. Tutamağı göğsünüzün önünden ileri itin, gövdeyi döndürmeden 2 sn tutun, geri getirin. Hafif ağırlık yeter; yere inmek yok.',
+                      breath: 'İterken nefes verin, geri getirirken alın; tutarken de nefes akmaya devam etsin.',
+                      alts: [['Pallof Press (lastikle)', ysearch('pallof press resistance band'), 'Kablo doluysa lastikle aynı hareket', null], ['Dead Bug', ysearch('dead bug exercise form'), 'Yerde, sırtüstü; yere inip kalkmak rahat geldiğinde', 'Dead-Bug.gif']] };
+        const legPressTip = 'Koltuğu yatık ayarlayın; dizler karnınıza değmeden, rahat nefes alabildiğiniz noktada dönün. Ayaklar omuz genişliğinde, dizleri en üstte kilitlemeyin.';
+        const legPressBreath = 'İterken nefes verin, indirirken alın. Tekrarları sesli saymak nefesin akmasını kolaylaştırır.';
         const DAYS = [
             {
-                id: 'fbA', short: 'A Günü', title: 'Gün A · Tüm Vücut', muscles: 'Ön Bacak · Arka Bacak · Göğüs · Kanat · Yan Omuz · Karın',
+                id: 'fbA', short: 'A Günü', title: 'Gün A · Tüm Vücut', muscles: 'Göğüs · Arka Bacak · Bacak · Kanat · Yan Omuz · Karın',
                 weekday: 1, weekdayName: 'Pazartesi', color: { light: '#ea580c', dark: '#fb923c' },
                 exercises: [
-                    { name: 'Leg Press', target: 'Bacak · Kalça', img: 'Leg-Press.gif', video: ys('EotSw18oR9w'),
-                      sets: 3, reps: '12-15', rest: 150,
-                      tip: 'Orta ağırlık: 12 tekrarı 2 tekrar yedekte bitirebileceğiniz kilo. Ayaklar omuz genişliğinde, kalça sehpadan kalkmasın, dizleri en üstte kilitlemeyin.',
-                      breath: 'İterken nefes verin, indirirken alın. Bu harekette nefes tutmak tansiyonu en çok yükseltir: tekrarları sesli sayın.',
-                      alts: [['Leg Extension', ys('iQ92TuvBqRo'), 'Nabzı daha az yükseltir; kötü günde bunu seçin', 'LEG-EXTENSION.gif'], ['Hack Squat Machine', ys('dJcCdRH_2i8'), 'Sırt destekli; ilk 2 ayda değil', 'Hack-Squat.gif']] },
                     { name: 'Machine Chest Press', target: 'Göğüs', img: 'f2/Chest-Press-Machine.gif', video: yt('Qu7-ceCvq7w'),
                       sets: 3, reps: '10-12', rest: 120,
-                      tip: 'Sırtınızı sehpaya yaslayın, kürek kemiklerini hafifçe geriye toplayın. Makine yolu sabit olduğu için dengeyle uğraşmazsınız.',
-                      alts: [['Dumbbell Bench Press', ys('WbCEvFA0NJs'), 'Serbest ağırlık, orta kilo', 'Dumbbell-Bench-Press.gif']] },
+                      tip: 'Günün sakin başlangıcı. Sırtınızı sehpaya yaslayın, kürek kemiklerini hafifçe geriye toplayın. Makine yolu sabit olduğu için dengeyle uğraşmazsınız.',
+                      alts: [['Dumbbell Bench Press', ys('WbCEvFA0NJs'), 'Serbest ağırlık; birkaç ay sonra', 'Dumbbell-Bench-Press.gif']] },
+                    { name: 'Seated Leg Curl', target: 'Arka Bacak', img: 'Seated-Leg-Curl.gif', video: ys('yJ_KpXrN8hs'),
+                      sets: 3, reps: '12-15', rest: 120,
+                      tip: 'Oturarak, sırt destekli; sakin bir bacak hareketi. Topukları aşağı çekerken sıkıştırın, yavaşça bırakın.',
+                      alts: [['Lying Leg Curl', ys('FRy58-v0YII'), 'Yüzüstü; salonda oturmalı yoksa', 'f1/LEG_CURL.gif']] },
+                    { name: 'Leg Press', target: 'Bacak · Kalça', img: 'Leg-Press.gif', video: ys('EotSw18oR9w'),
+                      sets: 3, reps: '12-15', rest: 150,
+                      tip: 'Orta ağırlık: 12 tekrarı 2 tekrar yedekte bitirebileceğiniz kilo. ' + legPressTip,
+                      breath: legPressBreath,
+                      alts: [['Leg Extension', ys('iQ92TuvBqRo'), 'Daha hafif hisseden seçenek; zor günde bunu seçin', 'LEG-EXTENSION.gif'], ['Hack Squat Machine', ys('dJcCdRH_2i8'), 'Sırt destekli; ilk aylarda değil', 'Hack-Squat.gif']] },
                     { name: 'Lat Pulldown', target: 'Kanat', img: 'f1/Lat-Pulldown.gif', video: yt('5s6KGLTMgoI'),
                       sets: 3, reps: '10-12', rest: 120,
                       tip: 'Barı göğsünüzün üstüne çekin, dirsekleri aşağı ve geriye götürün. Gövdeyi sallamayın.',
                       alts: [['Neutral Grip Lat Pulldown', ysearch('neutral grip lat pulldown form'), 'Paralel tutuş, omuz dostu', 'f1/neutral Lat-Pulldown.gif']] },
-                    { name: 'Seated Leg Curl', target: 'Arka Bacak', img: 'Seated-Leg-Curl.gif', video: ys('yJ_KpXrN8hs'),
-                      sets: 3, reps: '12-15', rest: 120,
-                      tip: 'Oturarak, sırt destekli: nabzı en az yükselten bacak hareketlerinden. Topukları aşağı çekerken sıkıştırın, yavaşça bırakın.',
-                      alts: [['Lying Leg Curl', ys('FRy58-v0YII'), 'Yüzüstü; salonda oturmalı yoksa', 'f1/LEG_CURL.gif']] },
                     { name: 'Dumbbell Lateral Raise', target: 'Yan Omuz', img: 'Dumbbell-Lateral-Raise.gif', video: yt('Kl3LEzQ5Zqs'),
                       sets: 2, reps: '12-15', rest: 90,
                       tip: 'Hafif ağırlık kullanın, oturarak da yapabilirsiniz. Omuz hizasını geçmeyin; yavaş ve kontrollü.',
                       alts: [['Cable Lateral Raise', yt('9ilIKuy6B0g'), 'Sürekli gerginlik sağlar', 'Cable-Lateral-Raise.gif']] },
-                    { name: 'Dead Bug', target: 'Karın · Kor', img: 'Dead-Bug.gif', video: ysearch('dead bug exercise form'), noWeight: true,
-                      sets: 2, reps: '8-10 (her taraf)', rest: 90,
-                      breath: 'Kol ve bacağı uzatırken nefes verin. Bel yerden kalkmasın; nefes tutmadan, yavaş.',
-                      tip: 'Sırtüstü, dizler 90°. Karşı kol ve bacağı yere yaklaştırıp geri getirin. Bele yük bindirmeyen, nabzı yükseltmeyen en güvenli karın hareketi.',
-                      alts: [['Lying Leg Raise', ys('ZyE4r7wiI6w'), 'Daha zor; belde his olursa bırakın', 'f1/lrase.gif']] }
+                    PALLOF
                 ]
             },
             {
@@ -715,21 +730,21 @@
                       sets: 3, reps: '12-15', rest: 120,
                       tip: 'Oturarak, sırt destekli. Bacakları savurmayın; yavaş kaldırın, en tepede 1 saniye sıkıştırın.',
                       alts: [['Banka Otur-Kalk (Box Squat)', ysearch('bodyweight box squat to bench form'), 'Arkanıza konan sehpaya oturup kalkın; önce ağırlıksız', 'Box-Squat.gif']] },
-                    { name: 'Glute Bridge', target: 'Kalça · Arka Bacak', img: 'Glute-Bridge.gif', video: ysearch('glute bridge form'),
+                    { name: 'Hip Abduction (makine)', target: 'Kalça', img: 'Hip-Abduction.gif', video: ysearch('hip abduction machine form'),
                       sets: 2, reps: '12-15', rest: 90,
-                      tip: 'Kalçanın üstüne bir dambıl ya da plaka koyun (vücut ağırlığıyla 12 tekrar 1-2 haftada kolaylaşır ve etkisini yitirir). Topuklardan iterek kalçayı kaldırın, tepede 1 sn sıkıştırın. Salonda Hip Thrust makinesi varsa onu kullanın.',
-                      alts: [['Hip Thrust (makine ya da bar)', ysearch('hip thrust machine form'), 'Sırt sehpada; makine varsa onu seçin, ağırlık kolay ayarlanır', 'Hip-Thrust.gif'], ['Dumbbell Romanian Deadlift (4-6. haftadan sonra)', yt('xAL7lHwj30E'), 'Hafif dambıl, sırt düz, kalçayı geri itin', 'Dumbbell-Romanian-Deadlift.gif']] },
-                    { name: 'Incline Dumbbell Press', target: 'Üst Göğüs', img: 'f1/Incline-Dumbbell-Press.gif', video: yt('8fXfwG4ftaQ'),
+                      tip: 'Oturarak, sırt destekli. Dizleri yavaşça dışa açın, en dışta 1 sn tutun, kontrollü kapatın. Kalçanın yan kaslarını çalıştırır; çok sakin bir hareket.',
+                      alts: [['Hip Thrust (makine)', ysearch('hip thrust machine form'), 'Kalçanın büyük kası; makinesi varsa ve oturup kalkmak rahatsa', 'Hip-Thrust.gif'], ['Glute Bridge', ysearch('glute bridge form'), 'Yerde; birkaç ay sonra, yere inip kalkmak rahat geldiğinde', 'Glute-Bridge.gif']] },
+                    { name: 'Incline Chest Press (makine)', target: 'Üst Göğüs', img: 'f1/Incline-Dumbbell-Press.gif', video: ysearch('incline chest press machine form'),
                       sets: 3, reps: '10-12', rest: 120,
-                      tip: 'Sehpa 30° civarında olsun. Dambılları köprücük kemiğinizin altına doğru kontrollü indirin.',
-                      alts: [['Machine Chest Press', yt('Qu7-ceCvq7w'), 'Sabit yol, daha güvenli', 'f2/Chest-Press-Machine.gif']] },
+                      tip: 'Görseldeki açının makinesi: sırt yaslı, sabit yol; dambılları yerine taşımak ya da bırakmak gerekmez. Kolları tam kilitlemeden itin.',
+                      alts: [['Machine Chest Press', yt('Qu7-ceCvq7w'), 'Eğimli makine yoksa düz olanı', 'f2/Chest-Press-Machine.gif'], ['Incline Dumbbell Press (3. aydan sonra)', yt('8fXfwG4ftaQ'), 'Serbest ağırlık; dambılları yerine getirmek alışkanlık ister', 'f1/Incline-Dumbbell-Press.gif']] },
                     { name: 'Seated Cable Row', target: 'Sırt Kalınlık', img: 'Seated-Cable-Row.gif', video: ys('LyZH4UGdDTc'),
                       sets: 3, reps: '10-12', rest: 120,
                       tip: 'Belden değil, sırttan çekin. Çekiş anında kürek kemiklerini birleştirin, gövde sabit kalsın.',
-                      alts: [['Chest-Supported Row', ys('czoQ_ncuqqI'), 'Göğüs destekli, beli korur', 'f1/dumbbell-chest-supported-row-exercise.gif']] },
+                      alts: [['Machine Row (oturarak)', ysearch('seated machine row form'), 'Oturarak, karın sıkışmadan; kablo doluysa', null]] },
                     { name: 'Face Pull', target: 'Arka Omuz · Kablo', img: 'f1/Face-Pull.gif', video: yt('IeOqdw9WI90'),
                       sets: 2, reps: '15', rest: 90,
-                      tip: '(Athlean-X favorisi) Baş parmaklar geriyi gösterecek şekilde halatı yüzünüze çekin. Duruş ve omuz sağlığı için.',
+                      tip: 'Baş parmaklar geriyi gösterecek şekilde halatı yüzünüze çekin. Duruş ve omuz sağlığı için.',
                       alts: [['Reverse Pec Deck / Cable Rear Delt Fly', ys('-TKqxK7-ehc'), 'Arka omuz, tam izole', 'f1/cable-rear-delt-fly.gif']] },
                     { name: 'Dumbbell Biceps Curl', target: 'Pazu', img: 'f1/Flexor-Incline-Dumbbell-Curls.gif', video: ys('MKWBV29S6c0'),
                       sets: 2, reps: '10-12', rest: 90,
@@ -738,22 +753,22 @@
                 ]
             },
             {
-                id: 'fbC', short: 'C Günü', title: 'Gün C · Tüm Vücut', muscles: 'Bacak · Kalça · Omuz · Sırt · Yan Omuz · Arka Kol · Kor',
+                id: 'fbC', short: 'C Günü', title: 'Gün C · Tüm Vücut', muscles: 'Göğüs · Sırt · Bacak · Yan Omuz · Arka Kol · Karın',
                 weekday: 5, weekdayName: 'Cuma', color: { light: '#4d7c0f', dark: '#a3e635' },
                 exercises: [
-                    { name: 'Leg Press (hafif)', target: 'Bacak · Kalça', img: 'Leg-Press.gif', video: ys('EotSw18oR9w'),
-                      sets: 3, reps: '12-15', rest: 150,
-                      tip: 'Pazartesinden yaklaşık %20 hafif: haftanın ikinci bacak presi kalbi yormasın diye kolay geçmeli. Ayaklar omuz genişliğinde, dizleri en üstte kilitlemeyin.',
-                      breath: 'İterken nefes verin, indirirken alın. Bu harekette nefes tutmak tansiyonu en çok yükseltir: tekrarları sesli sayın.',
-                      alts: [['Leg Extension', ys('iQ92TuvBqRo'), 'Nabzı daha az yükseltir; kötü günde bunu seçin', 'LEG-EXTENSION.gif'], ['Hack Squat Machine', ys('dJcCdRH_2i8'), 'Sırt destekli; ilk 2 ayda değil', 'Hack-Squat.gif']] },
-                    { name: 'Machine Shoulder Press', target: 'Omuz', img: 'Machine-Shoulder-Press.gif', video: yt('6v4nrRVySj0'),
+                    { name: 'Machine Chest Press', target: 'Göğüs', img: 'f2/Chest-Press-Machine.gif', video: yt('Qu7-ceCvq7w'),
                       sets: 2, reps: '10-12', rest: 120,
-                      tip: 'Sırt destekli, sabit yol, ORTA ağırlık. Baş üstü itiş tansiyonu yükseltir: yavaş itin, nefes verin, zorlanırsanız seti bitirin.',
-                      alts: [['Seated Dumbbell Shoulder Press', yt('k6tzKisR3NY'), 'Serbest ağırlık; denge ister', 'Seated-Dumbbell-Shoulder-Press.gif']] },
+                      tip: 'Günün sakin başlangıcı. Sırt yaslı, sabit yol; kolları tam kilitlemeden itin.',
+                      alts: [['Machine Shoulder Press (3. aydan sonra)', yt('6v4nrRVySj0'), 'Baş üstü itiş; ilk aylarda değil, sonra orta ağırlıkla', 'Machine-Shoulder-Press.gif'], ['Dumbbell Bench Press', ys('WbCEvFA0NJs'), 'Serbest ağırlık; birkaç ay sonra', 'Dumbbell-Bench-Press.gif']] },
                     { name: 'Single Arm Dumbbell Row', target: 'Sırt', img: 'Single-Arm-Dumbbell-Row.gif', video: ys('yHqqGd0tXcw'),
                       sets: 3, reps: '10-12 (her kol)', rest: 120,
                       tip: 'Elinizi ve dizinizi sehpaya dayayın. Dambılı kalçanıza doğru çekin, vücudu döndürmeyin.',
-                      alts: [['Chest-Supported Row', ys('czoQ_ncuqqI'), 'Göğüs destekli, beli korur', 'f1/dumbbell-chest-supported-row-exercise.gif']] },
+                      alts: [['Seated Cable Row', ys('LyZH4UGdDTc'), 'Oturarak; eğilmek rahatsız ederse', 'Seated-Cable-Row.gif']] },
+                    { name: 'Leg Press (hafif)', target: 'Bacak · Kalça', img: 'Leg-Press.gif', video: ys('EotSw18oR9w'),
+                      sets: 3, reps: '12-15', rest: 150,
+                      tip: 'Pazartesiden yaklaşık %20 hafif: haftanın ikinci bacak presi kolay geçmeli. ' + legPressTip,
+                      breath: legPressBreath,
+                      alts: [['Leg Extension', ys('iQ92TuvBqRo'), 'Daha hafif hisseden seçenek; zor günde bunu seçin', 'LEG-EXTENSION.gif'], ['Hack Squat Machine', ys('dJcCdRH_2i8'), 'Sırt destekli; ilk aylarda değil', 'Hack-Squat.gif']] },
                     { name: 'Dumbbell Lateral Raise', target: 'Yan Omuz', img: 'Dumbbell-Lateral-Raise.gif', video: yt('Kl3LEzQ5Zqs'),
                       sets: 2, reps: '12-15', rest: 90,
                       tip: 'Hafif ağırlık kullanın, oturarak da yapabilirsiniz. Omuz hizasını geçmeyin; yavaş ve kontrollü.',
@@ -762,11 +777,7 @@
                       sets: 2, reps: '12-15', rest: 90,
                       tip: 'Dirsekler yanda sabit kalsın. Sadece dirsekten bükün ve en altta 1 sn sıkıştırın.',
                       alts: [['Overhead Cable Extension', yt('oZ1MbUl-_-w'), 'Arka kolun uzun başı', 'f1/High-Pulley-Overhead-Tricep-Extension.gif']] },
-                    { name: 'Plank (kısa)', target: 'Tüm Kor', img: 'f2/Weighted-Front-Plank.gif', video: ys('xe2MXatLTUw'),
-                      sets: 2, reps: '15-20 sn', rest: 90, noWeight: true,
-                      breath: 'Nefesi tutmayın! Uzun sabit tutuşlar tansiyonu yükseltir: 20 sn yeter, boyunca sakin nefes alıp verin. Ağırlık koymayın.',
-                      tip: 'Kalça düşmesin, çok da kalkmasın; karın ve kalçayı sıkarak düz bir çizgi. Dizler yerde başlayabilirsiniz.',
-                      alts: [['Dead Bug', ysearch('dead bug exercise form'), 'Hareketli, nefes tutmaya daha az yatkın', 'Dead-Bug.gif'], ['Kneeling Cable Crunch', ys('K2m0jj6RfYg'), 'Hafif ağırlıkla, kontrollü', 'f2/Kneeling-Cable-Crunch.gif']] }
+                    PALLOF
                 ]
             }
         ];
@@ -775,7 +786,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 25, date: '21 Aralık 2026' };
+        const APP_VERSION = { number: 26, date: '21 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -1006,17 +1017,36 @@
             for (let k = 27; k >= 0; k--) {
                 const d = new Date(t); d.setDate(t.getDate() - k);
                 const h = store.get('hist:' + d.toLocaleDateString('sv-SE'), null);
-                const day = h && DAYS.find(x => x.id === h.day);
-                if (h) { trained++; if (h.walk) walks++; }
-                const title = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + (h ? ` · ${day ? day.short : 'Antrenman'}${h.light ? ' (hafif)' : ''}${h.walk ? ' + yürüyüş' : ''}` : '');
-                cells.push(`<span class="hist-day${h ? ' train' : ''}${h && h.light ? ' light' : ''}${h && h.walk ? ' walk' : ''}${k === 0 ? ' today' : ''}" style="--dc:${day ? dayColor(day) : 'var(--accent)'}" title="${title}"></span>`);
+                // Kayıt: { day, light, walk } antrenman günü; { walk: true } sadece yürüyüş yapılan gün
+                const day = h && h.day && (DAYS.find(x => x.id === h.day) || { short: 'Antrenman' });
+                if (day) trained++;
+                if (h && h.walk) walks++;
+                const parts = [day ? day.short + (h.light ? ' (hafif)' : '') : '', h && h.walk ? 'yürüyüş' : ''].filter(Boolean).join(' + ');
+                const title = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + (parts ? ' · ' + parts : '');
+                cells.push(`<span class="hist-day${day ? ' train' : ''}${day && h.light ? ' light' : ''}${h && h.walk ? ' walk' : ''}${k === 0 ? ' today' : ''}" style="--dc:${day && day.color ? dayColor(day) : 'var(--accent)'}" title="${title}"></span>`);
             }
             document.getElementById('hist').innerHTML = `
                 <div class="hist-top"><span>Son 4 hafta</span><span><b>${trained}</b> antrenman · <b>${walks}</b> yürüyüş</span></div>
                 <div class="hist-grid">${cells.join('')}</div>
-                <div class="hist-legend"><span><i style="background:var(--accent)"></i>Antrenman</span><span><i style="background:var(--accent);opacity:.45"></i>Hafif gün</span><span><i style="background:var(--accent);box-shadow:inset -3px -3px 0 0 #fff"></i>+ yürüyüş</span><span><i style="background:var(--surface-3)"></i>Boş</span></div>`;
+                <div class="hist-bottom">
+                    <div class="hist-legend"><span><i style="background:var(--accent)"></i>Antrenman</span><span><i style="background:var(--accent);opacity:.45"></i>Hafif gün</span><span><i style="background:var(--surface-3);box-shadow:inset -3px -3px 0 0 #fff"></i>Yürüyüş</span></div>
+                    <button class="walk-btn" id="walkToday" aria-pressed="${walkedToday()}">${ICON.walk} ${walkedToday() ? 'Bugün yürüdüm ✓' : 'Bugün yürüdüm'}</button>
+                </div>`;
             return trained;
         }
+        const walkedToday = () => !!(store.get('hist:' + todayKey(), null) || {}).walk;
+        // Yürüyüş her gün işaretlenebilir (antrenman olsun olmasın); antrenman kaydı korunur
+        function toggleWalk() {
+            const key = 'hist:' + todayKey();
+            const h = store.get(key, null) || {};
+            const n = { ...h, walk: !h.walk };
+            store.set(key, n.day || n.walk ? n : null);
+            if (navigator.vibrate) navigator.vibrate(20);
+            renderHist();
+            const day = DAYS.find(d => d.id === activeId);
+            if (day && document.getElementById('walkSlot')) updateProgress(day, store.get('last:' + day.id, null));
+        }
+        document.getElementById('hist').addEventListener('click', e => { if (e.target.closest('#walkToday')) toggleWalk(); });
         // Rehber ilk haftalarda açık gelsin, program oturunca katlansın
         document.getElementById('guideWrap').open = renderHist() < 3;
 
@@ -1031,7 +1061,7 @@
             const up = !ex.noWeight && +p.w > 0 && max && +p.r >= max;
             const today = p.date === todayKey();
             const when = new Date(p.date + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
-            const step = +p.w >= 40 ? 5 : +p.w >= 15 ? 2.5 : 1;
+            const step = +p.w >= 60 ? 5 : +p.w >= 15 ? 2.5 : 1; // yeni başlayana büyük sıçrama yok
             const head = today ? 'Bugün kaydedildi' : `Geçen sefer (${when})`;
             const tip = up ? ` · üst sınıra ulaştınız, ${today ? 'sonraki antrenmanda' : 'bugün'} <b>${fmtKg(+p.w + step)} kg</b> deneyin` : '';
             return `<p class="prev${up ? ' up' : ''}">${up ? ICON.up : ICON.history}<span>${head}: <b>${esc(what)}</b>${tip}</span></p>`;
@@ -1086,6 +1116,7 @@
                             <span class="ring-txt" id="ringTxt">0%</span>
                         </div>
                     </div>
+                    ${checkHTML()}
                     <button class="light-btn" id="lightBtn" aria-pressed="${isLight()}" title="Kaygılı, uykusuz ya da yorgun günler için: setler en fazla 2, ağırlık %20 az">
                         ${ICON.feather}<b>Hafif gün</b><small>${isLight() ? 'Açık: 2 set, ağırlık %20 az. Gelmek yeter.' : 'Kötü günde aç: setler 2\'ye, ağırlık %20 aşağı'}</small>
                         <span class="switch"></span>
@@ -1104,6 +1135,19 @@
                     ${day.exercises.map((ex, i) => cardHTML(day, ex, i, done)).join('')}
                 </div>`;
             updateProgress(day, lastDone);
+        }
+
+        // --- Bugün nasılsınız? (uyku + kaygı) — zor günde Hafif günü önerir, karar yükünü uygulama alır ---
+        const checkKey = () => 'check:' + todayKey();
+        function checkHTML() {
+            const c = store.get(checkKey(), null) || {};
+            const row = (k, label, opts) => `<div class="chk-row"><span>${label}</span><div class="chk-opts">${opts.map((o, j) =>
+                `<button class="chk" data-k="${k}" data-v="${j}" aria-pressed="${c[k] === j}">${o}</button>`).join('')}</div></div>`;
+            const rough = c.sleep === 2 || c.anx === 2;
+            const tip = !rough ? ''
+                : isLight() ? '<div class="chk-tip">Hafif gün açık. Gelmiş olmanız yeterli; bugün hedef sadece hareket etmek.</div>'
+                : '<div class="chk-tip"><span>Zor bir gün gibi. Hafif günü açmak ister misiniz? Gelmiş olmanız yeterli.</span><button class="ghost-btn" id="chkLight" type="button">Hafif günü aç</button></div>';
+            return `<div class="check"><b>Bugün nasılsınız?</b>${row('sleep', 'Uyku', ['İyi', 'Orta', 'Kötü'])}${row('anx', 'Kaygı', ['Sakin', 'Biraz', 'Yüksek'])}${tip}</div>`;
         }
 
         function beginText() {
@@ -1142,7 +1186,7 @@
                         <button class="meta rest" data-rest="${ex.rest}" title="Dinlenme sayacını başlat">${ICON.clock} ${fmtRest(ex.rest)}</button>
                     </div>
                     <p class="tip">${esc(ex.tip)}</p>
-                    <p class="breath">${ICON.wind} ${esc(ex.breath || 'Kaldırırken / iterken nefes verin, indirirken nefes alın. Nefesi tutmayın.')}</p>
+                    <p class="breath">${ICON.wind} ${esc(ex.breath || 'Kaldırırken nefes verin, indirirken alın; sakin bir ritim.')}</p>
                     ${prevLine(day, ex, i)}
                     <div class="tracker">
                         <div class="set-btns">
@@ -1174,7 +1218,7 @@
             document.getElementById('ringTxt').textContent = pct + '%';
             const last = lastDone ? ` · Son: ${new Date(lastDone).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}` : '';
             document.getElementById('progressTxt').textContent = setsDone
-                ? 'Harika! Bugünkü antrenman tamamlandı 💪 Şimdi 30 dk sakin yürüyüş.'
+                ? 'Harika! Bugünkü antrenman tamamlandı 💪 İsterseniz 10-15 dk sakin yürüyüş.'
                 : `${n} / ${total} set · ısınma ${warmDone() ? '✓' : '–'}${last}`;
             const h = store.get('hist:' + todayKey(), null);
             document.getElementById('walkSlot').innerHTML = setsDone
@@ -1195,7 +1239,7 @@
             const key = 'hist:' + todayKey();
             const h = store.get(key, null);
             if (finished) store.set(key, { day: day.id, walk: !!(h && h.walk), light: isLight() });
-            else if (h && h.day === day.id) store.set(key, null);
+            else if (h && h.day === day.id) store.set(key, h.walk ? { walk: true } : null);
             renderHist();
         }
 
@@ -1258,13 +1302,20 @@
                 render();
                 return;
             }
-            const walk = e.target.closest('#walkBtn');
-            if (walk) {
-                const key = 'hist:' + todayKey();
-                const h = store.get(key, null) || { day: day.id };
-                store.set(key, { ...h, walk: !h.walk });
-                renderHist();
-                updateProgress(day, store.get('last:' + day.id, null));
+            if (e.target.closest('#walkBtn')) { toggleWalk(); return; }
+            const chk = e.target.closest('.chk');
+            if (chk) {
+                const c = store.get(checkKey(), null) || {};
+                const v = +chk.dataset.v;
+                c[chk.dataset.k] = c[chk.dataset.k] === v ? null : v; // aynı seçeneğe tekrar dokununca kalkar
+                store.set(checkKey(), c);
+                render();
+                return;
+            }
+            if (e.target.closest('#chkLight')) {
+                store.set(lightKey(), true);
+                syncDay(day);
+                render();
                 return;
             }
             const reset = e.target.closest('#resetDay');
