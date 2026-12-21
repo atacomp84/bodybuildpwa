@@ -709,11 +709,12 @@
         // Yere inilen hareketler (Glute Bridge, Dead Bug, Plank), baş üstü itiş ve dambılla eğimli press ana programdan
         // çıktı; karın için ayakta Pallof Press. Leg Press günün 3. hareketi: nabız önce sakin hareketlerle ısınsın.
         // Dayanak: AHA 2023 (Paluch), ACSM 2009, Ramos-Campo 2024 (tam vücut = bölgesel, hacim eşitken).
-        const PALLOF = { name: 'Pallof Press', target: 'Karın · Kor', img: 'Pallof-Press.gif', video: yt('ma2OjgP5XDc'),
+        // İlk haftalarda oturarak: ayakta yaparken bel çukurlaşıp ağrı yapabiliyor; oturunca bel ve bacak işe karışmaz
+        const PALLOF = { name: 'Pallof Press', target: 'Karın · Kor', img: 'Pallof-Press.gif', video: yt('rdhkGn__aPk'),
                       sets: 2, reps: '10-12 (her taraf)', rest: 90,
-                      tip: 'Ayakta, kablo makinesinin yanında durun. Tutamağı göğsünüzün önünden ileri itin, gövdeyi döndürmeden 2 sn tutun, geri getirin. Hafif ağırlık yeter; yere inmek yok.',
+                      tip: 'İlk haftalarda oturarak: sehpayı kablonun yanına koyun, dik oturun, ayaklar yerde. Tutamağı göğsünüzün önünden ileri itin, gövdeyi döndürmeden 2 sn tutun, geri getirin. Çok hafif ağırlık yeter. Belde hiç his olmadan rahat yaptığınızda ayakta deneyin.',
                       breath: 'İterken nefes verin, geri getirirken alın; tutarken de nefes akmaya devam etsin.',
-                      alts: [['Pallof Press (lastikle)', yt('y1fOBVtANdM'), 'Kablo doluysa lastikle aynı hareket', 'Pallof-Press.gif'], ['Dead Bug', yt('GbSC02oU3To'), 'Yerde, sırtüstü; yere inip kalkmak rahat geldiğinde', 'Dead-Bug.gif']] };
+                      alts: [['Pallof Press (ayakta)', yt('ma2OjgP5XDc'), 'Oturarak rahat olunca: dizler hafif bükük, kalça sıkı, bel çukurlaşmasın', 'Pallof-Press.gif'], ['Pallof Press (lastikle)', yt('y1fOBVtANdM'), 'Kablo doluysa lastikle aynı hareket', 'Pallof-Press.gif'], ['Dead Bug', yt('GbSC02oU3To'), 'Yerde, sırtüstü; yere inip kalkmak rahat geldiğinde', 'Dead-Bug.gif']] };
         const legPressTip = 'Koltuğu yatık ayarlayın; dizler karnınıza değmeden, rahat nefes alabildiğiniz noktada dönün. Ayaklar omuz genişliğinde, dizleri en üstte kilitlemeyin.';
         const legPressBreath = 'İterken nefes verin, indirirken alın. Tekrarları sesli saymak nefesin akmasını kolaylaştırır.';
         const DAYS = [
@@ -769,7 +770,7 @@
                       sets: 2, reps: '15', rest: 90,
                       tip: 'Baş parmaklar geriyi gösterecek şekilde halatı yüzünüze çekin. Duruş ve omuz sağlığı için.',
                       alts: [['Reverse Pec Deck / Cable Rear Delt Fly', ys('-TKqxK7-ehc'), 'Arka omuz, tam izole', 'f1/cable-rear-delt-fly.gif']] },
-                    { name: 'Dumbbell Biceps Curl', target: 'Pazu', img: 'f1/Flexor-Incline-Dumbbell-Curls.gif', video: ys('MKWBV29S6c0'),
+                    { name: 'Dumbbell Biceps Curl', target: 'Pazu', img: 'Seated-Dumbbell-Curl.gif', video: ys('MKWBV29S6c0'),
                       sets: 2, reps: '10-12', rest: 90,
                       tip: 'Oturarak yapın, vücudu sallamayın. Kaldırırken nefes verin, indirirken yavaş olun.',
                       alts: [['Hammer Curl', ys('_aoad2yuP5w'), 'Avuç içleri karşılıklı, ön kolu da çalıştırır', 'f1/Seated-Hammer-Curl.gif'], ['Cable Biceps Curl', yt('NFzTWp2qpiE'), 'Sürekli gerginlik', 'cablebicepscurl.gif'], ['Preacher Curl', ys('0y4tdUNPdlE'), 'Tam izole, sallanma yok', 'f1/ez-bar-preacher-curl-exercise.gif']] }
@@ -809,7 +810,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 30, date: '21 Aralık 2026' };
+        const APP_VERSION = { number: 31, date: '21 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;

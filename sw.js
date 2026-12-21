@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idman-app-v30'; // Sürüm numarası sayfa sonunda (index.html'deki APP_VERSION ile aynı tutun)
+const CACHE_NAME = 'idman-app-v31'; // Sürüm numarası sayfa sonunda (index.html'deki APP_VERSION ile aynı tutun)
 // Sayfa isteği bu süreden uzun sürerse önbellekteki sayfa açılır
 const NAV_TIMEOUT = 2500;
 // Ana dosyalar
@@ -34,6 +34,7 @@ const imageUrls = [
     './Hip-Abduction.gif',
     './Pallof-Press.gif',
     './Machine-Row.gif',
+    './Seated-Dumbbell-Curl.gif',
     // Hareket ve muadil GIF'leri (index.html'deki DAYS listesiyle aynı tutun)
     './Leg-Press.gif',
     './LEG-EXTENSION.gif',
@@ -49,7 +50,6 @@ const imageUrls = [
     './f1/Face-Pull.gif',
     './f1/cable-rear-delt-fly.gif',
     './f1/LEG_CURL.gif',
-    './f1/Flexor-Incline-Dumbbell-Curls.gif',
     './f1/ez-bar-preacher-curl-exercise.gif',
     './f1/Seated-Hammer-Curl.gif',
     './f2/Chest-Press-Machine.gif',
