@@ -379,6 +379,11 @@
         }
         .refresh-btn { margin: 10px auto 0; }
         .refresh-note { display: block; margin-top: 6px; color: var(--faint); font-size: .7rem; }
+        .data-box { max-width: 420px; margin: 18px auto 0; padding: 12px 14px; border-radius: 14px; background: var(--surface); border: 1px solid var(--border); }
+        .data-box b { display: block; color: var(--text); font-size: .85rem; }
+        .data-btns { display: flex; gap: 8px; justify-content: center; margin-top: 10px; }
+        .data-msg { display: block; margin-top: 8px; color: var(--muted); }
+        .data-msg:empty { display: none; }
         .version {
             display: table; margin: 12px auto 0; padding: 4px 10px; border-radius: 999px;
             background: var(--surface); border: 1px solid var(--border); font-weight: 600; font-variant-numeric: tabular-nums;
@@ -578,6 +583,17 @@
             <div class="version" id="appVersion"></div>
             <button class="ghost-btn refresh-btn" id="refreshApp" type="button">Güncellemeyi denetle</button>
             <small class="refresh-note">Eski sürüm görünüyorsa dokunun. Kilolarınız ve takviminiz silinmez.</small>
+            <div class="data-box">
+                <b>Verilerim</b>
+                <small>Kilolar, takvim ve ayarlar yalnızca bu telefonda ve bu adreste saklanır. Adres ya da telefon değiştirirken dışa aktarıp yenisinde içe aktarın.</small>
+                <div class="data-btns">
+                    <button class="ghost-btn" id="exportData" type="button">Dışa aktar</button>
+                    <button class="ghost-btn" id="importData" type="button">İçe aktar</button>
+                    <input type="file" id="importFile" accept="application/json,.json" hidden>
+                </div>
+                <small class="data-msg" id="dataMsg" role="status"></small>
+            </div>
+            <small class="refresh-note">Adresler: <a href="https://atacomp84.github.io/bodybuildpwa/">atacomp84.github.io/bodybuildpwa</a> · <a href="https://bodybuild.vercel.app/">bodybuild.vercel.app</a></small>
         </footer>
     </div>
 
@@ -759,7 +775,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 24, date: '21 Aralık 2026' };
+        const APP_VERSION = { number: 25, date: '21 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -793,6 +809,68 @@
             } catch (err) {}
             location.reload();
         });
+        // --- Verileri dışa / içe aktar (adres ya da telefon değişince taşımak için) ---
+        // localStorage adrese bağlıdır: vercel.app'teki kayıtlar github.io'da görünmez, elle taşınır.
+        (() => {
+            const SKIP = /^idman:(timer|installLater)$/; // geçici / cihaza özgü kayıtlar taşınmaz
+            const msgEl = document.getElementById('dataMsg');
+            const importBtn = document.getElementById('importData');
+            const fileIn = document.getElementById('importFile');
+            const msg = t => { msgEl.textContent = t; };
+            let pending = null, cancelT = null;
+            const cancel = () => { pending = null; importBtn.classList.remove('confirm'); importBtn.textContent = 'İçe aktar'; };
+
+            document.getElementById('exportData').addEventListener('click', () => {
+                const data = {};
+                try {
+                    for (let k = 0; k < localStorage.length; k++) {
+                        const key = localStorage.key(k);
+                        if (key.startsWith('idman:') && !SKIP.test(key)) data[key] = localStorage.getItem(key);
+                    }
+                } catch (e) { msg('Veriler okunamadı.'); return; }
+                const day = new Date().toLocaleDateString('sv-SE');
+                const name = `idman-yedek-${day}.json`;
+                const payload = { app: 'idman', version: APP_VERSION.number, exportedAt: new Date().toISOString(), from: location.host, data };
+                const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' }));
+                const a = document.createElement('a');
+                a.href = url; a.download = name;
+                document.body.append(a); a.click(); a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 5000);
+                msg(`${Object.keys(data).length} kayıt "${name}" dosyasına aktarıldı (İndirilenler klasörü).`);
+            });
+
+            importBtn.addEventListener('click', () => {
+                if (!pending) { fileIn.click(); return; }
+                // İkinci dokunuş: onay (confirm() yüklü uygulamada bazı tarayıcılarda görünmüyor)
+                clearTimeout(cancelT);
+                try { for (const k of pending.keys) localStorage.setItem(k, pending.data[k]); }
+                catch (e) { msg('İçe aktarılamadı: telefonda yer kalmamış olabilir.'); cancel(); return; }
+                msg(`${pending.keys.length} kayıt içe aktarıldı. Yenileniyor…`);
+                setTimeout(() => location.reload(), 800);
+            });
+
+            fileIn.addEventListener('change', async () => {
+                const f = fileIn.files[0];
+                fileIn.value = '';
+                if (!f) return;
+                try {
+                    const p = JSON.parse(await f.text());
+                    if (!p || p.app !== 'idman' || !p.data || typeof p.data !== 'object') throw new Error();
+                    const keys = Object.keys(p.data).filter(k => k.startsWith('idman:') && !SKIP.test(k) && typeof p.data[k] === 'string');
+                    if (!keys.length) throw new Error();
+                    pending = { data: p.data, keys };
+                    const when = p.exportedAt ? new Date(p.exportedAt).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '?';
+                    importBtn.classList.add('confirm');
+                    importBtn.textContent = 'Onayla';
+                    msg(`${keys.length} kayıt bulundu (${when}${p.from ? ', ' + p.from : ''}). Buradaki aynı kayıtların üzerine yazılır. Onaylamak için "Onayla"ya dokunun.`);
+                    clearTimeout(cancelT);
+                    cancelT = setTimeout(() => { cancel(); msg('İçe aktarma iptal edildi.'); }, 20000);
+                } catch (e) {
+                    cancel();
+                    msg('Bu dosya bir İdman yedeği değil.');
+                }
+            });
+        })();
         const ICON = {
             play: '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.14v13.72a1 1 0 0 0 1.5.86l11-6.86a1 1 0 0 0 0-1.72l-11-6.86A1 1 0 0 0 8 5.14Z"/></svg>',
             check: '<svg width="28" height="28" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m4.5 12.75 6 6 9-13.5"/></svg>',
