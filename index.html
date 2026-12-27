@@ -100,6 +100,7 @@
             color-scheme: dark;
         }
         * { box-sizing: border-box; }
+        [hidden] { display: none !important; } /* sınıf stilleri gizlemeyi ezmesin */
         html { -webkit-text-size-adjust: 100%; }
         body {
             margin: 0;
@@ -336,6 +337,17 @@
         .road li.now { border-color: var(--accent); background: var(--accent-soft); }
         .road li.now b::after { content: " · şu an"; color: var(--accent); }
         .road .road-note { margin: 8px 0 0; font-size: .76rem; color: var(--faint); }
+        .wk-row { display: flex; gap: 8px; margin-top: 10px; }
+        .wk-row input, .wk-note textarea { flex: 1; min-width: 0; border-radius: 10px; padding: 8px 10px; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font: inherit; font-size: .86rem; }
+        .wk-row input { height: 40px; }
+        .wk-note { display: block; margin-top: 10px; font-size: .76rem; color: var(--muted); }
+        .wk-note textarea { display: block; width: 100%; margin-top: 4px; resize: vertical; }
+        .wk-go { width: 100%; margin-top: 10px; }
+        .wk-go:disabled { opacity: .6; }
+        .wk-out { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: .86rem; white-space: pre-wrap; }
+        .wk-out:empty { display: none; }
+        .wk-out.err { color: var(--hl-2); }
+        .wk-out small { display: block; margin-bottom: 6px; color: var(--faint); }
         .walk-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: .82rem; font-weight: 700; border: 1.5px solid var(--green); background: transparent; color: var(--green); }
         .walk-btn[aria-pressed="true"] { background: var(--green); color: #fff; }
 
@@ -526,6 +538,21 @@
                 <li data-from="180"><b>6-12. ay · Değerlendirme</b>Program sürer. Uyku ve düzen iyiyken çoğu harekette 3-4 hafta ne kilo ne tekrar artıyorsa bir sonraki programa geçme zamanı.</li>
             </ol>
             <p class="road-note">Her aşamada: haftada 3 antrenman, boş günlerde 30 dk yürüyüş, setlerde 2-3 tekrar yedekte.</p>
+        </details>
+
+        <!-- Haftalık değerlendirme: son 7 günün özeti sunucu fonksiyonuyla (api/weekly.mjs) Claude'a gider -->
+        <details class="road" id="weekly">
+            <summary><b>📝 Haftalık değerlendirme</b><small id="wkWhen"></small></summary>
+            <div class="wk-row" id="wkCodeRow">
+                <input id="wkCode" type="password" placeholder="Erişim kodu" autocomplete="off" aria-label="Erişim kodu">
+                <button class="ghost-btn" id="wkSaveCode" type="button">Kaydet</button>
+            </div>
+            <label class="wk-note">Kendinize dair not (isteğe bağlı, yalnızca bu telefonda durur)
+                <textarea id="wkNote" rows="2" placeholder="Ör. hedefim, bu hafta zorlandığım bir şey"></textarea>
+            </label>
+            <button class="btn primary wk-go" id="wkGo" type="button">Bu haftayı değerlendir</button>
+            <div class="wk-out" id="wkOut" role="status"></div>
+            <p class="road-note">Son 7 günün özeti (antrenmanlar, kilolar, yürüyüş, uyku ve kaygı cevapları, notunuz) değerlendirme için Claude'a gönderilir. <button class="ghost-btn" id="wkForget" type="button" hidden>Kodu sil</button></p>
         </details>
 
         <!-- Gün sekmeleri -->
@@ -812,7 +839,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 33, date: '27 Aralık 2026' };
+        const APP_VERSION = { number: 34, date: '27 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -858,7 +885,7 @@
         // --- Verileri dışa / içe aktar (adres ya da telefon değişince taşımak için) ---
         // localStorage adrese bağlıdır: vercel.app'teki kayıtlar github.io'da görünmez, elle taşınır.
         (() => {
-            const SKIP = /^idman:(timer|installLater)$/; // geçici / cihaza özgü kayıtlar taşınmaz
+            const SKIP = /^idman:(timer|installLater|weeklyCode)$/; // geçici / cihaza özgü / gizli kayıtlar taşınmaz
             const msgEl = document.getElementById('dataMsg');
             const importBtn = document.getElementById('importData');
             const fileIn = document.getElementById('importFile');
@@ -993,7 +1020,14 @@
         // Hafif günde yazılan kilo/tekrar ayrı saklanır (wl:/rl:); normal günün değerlerinin üstüne yazılmaz
         const fieldKey = (kind, day, i) => `${isLight() ? kind + 'l' : kind}:${exKey(day, i)}`;
         // "Geçen sefer" kaydı: normal günün kilo/tekrarı (çift yükseltme önerisi için)
-        const savePrev = (day, i) => store.set(`prev:${exKey(day, i)}`, { date: todayKey(), w: store.get(`w:${exKey(day, i)}`, ''), r: store.get(`r:${exKey(day, i)}`, '') });
+        // Ayrıca tarihli geçmiş (xlog:): haftalık değerlendirme gelişimi buradan görür; aynı gün tek kayıt, son 30
+        const savePrev = (day, i) => {
+            const rec = { date: todayKey(), w: store.get(`w:${exKey(day, i)}`, ''), r: store.get(`r:${exKey(day, i)}`, '') };
+            store.set(`prev:${exKey(day, i)}`, rec);
+            const log = (store.get(`xlog:${exKey(day, i)}`, null) || []).filter(x => x.date !== rec.date);
+            log.push(rec);
+            store.set(`xlog:${exKey(day, i)}`, log.slice(-30));
+        };
 
         // Sürüm 18'e kadar kilo/tekrar kart sırasıyla saklanıyordu; bir kez hareket adına taşı
         if (!store.get('keys:byName', false)) {
@@ -1125,6 +1159,87 @@
             items.forEach(li => li.classList.toggle('now', li === cur));
             document.getElementById('roadNow').textContent = first ? `${Math.floor(days / 7) + 1}. hafta` : 'Başlarken';
         }
+        // --- Haftalık değerlendirme ---
+        const WEEKLY_API = location.hostname === 'bodybuild.vercel.app' ? '/api/weekly' : 'https://bodybuild.vercel.app/api/weekly';
+        const LEVEL = { sleep: ['iyi', 'orta', 'kötü'], anx: ['sakin', 'biraz', 'yüksek'] };
+        function weekSummary() {
+            const t = new Date(); t.setHours(12, 0, 0, 0);
+            const dayKey = k => { const d = new Date(t); d.setDate(t.getDate() - k); return d.toLocaleDateString('sv-SE'); };
+            const son7 = [];
+            for (let k = 6; k >= 0; k--) {
+                const date = dayKey(k), h = store.get('hist:' + date, null) || {}, c = store.get('check:' + date, null) || {};
+                const day = h.day && DAYS.find(d => d.id === h.day);
+                son7.push({ tarih: date, antrenman: day ? day.short : null, hafif_gun: !!(day && h.light), yuruyus: !!h.walk,
+                    uyku: LEVEL.sleep[c.sleep] ?? null, kaygi: LEVEL.anx[c.anx] ?? null });
+            }
+            let son28 = 0;
+            for (let k = 0; k < 28; k++) if ((store.get('hist:' + dayKey(k), null) || {}).day) son28++;
+            const hareketler = [];
+            DAYS.forEach(d => d.exercises.forEach((ex, i) => {
+                const prev = store.get(`prev:${exKey(d, i)}`, null);
+                const log = store.get(`xlog:${exKey(d, i)}`, null) || (prev ? [prev] : []);
+                if (!log.length || ex.noWeight && !log.some(x => x.r)) return;
+                hareketler.push({ gun: d.short, hareket: ex.name, hedef: `${ex.sets} set × ${ex.reps}`,
+                    gecmis: log.slice(-6).map(x => ({ tarih: x.date, kg: x.w || null, tekrar: x.r || null })) });
+            }));
+            return {
+                bugun: todayKey(),
+                baslangic_donemi: isBeginner() ? `açık, ${Math.floor(beginDays() / 7) + 1}. hafta (her harekette 2 set)` : 'kapalı',
+                yol_haritasi: document.querySelector('#road li.now b')?.textContent || null,
+                sira: { siradaki: nextDay.short, son_yapilan: lockedId ? DAYS.find(d => d.id === lockedId).short : null },
+                son_7_gun: son7, son_28_gun_antrenman_sayisi: son28, hareketler,
+                kullanici_notu: (store.get('weeklyNote', '') || '').slice(0, 600) || null
+            };
+        }
+        (() => {
+            const $ = id => document.getElementById(id);
+            const out = $('wkOut'), go = $('wkGo'), codeIn = $('wkCode');
+            const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+            function paint() {
+                const has = !!store.get('weeklyCode', '');
+                $('wkCodeRow').hidden = has; $('wkForget').hidden = !has;
+                go.disabled = !has;
+                const last = store.get('weekly:last', null);
+                $('wkWhen').textContent = last ? `Son: ${fmtDate(last.date)}` : '';
+            }
+            function show(text, date, err) {
+                out.classList.toggle('err', !!err);
+                out.innerHTML = (date ? `<small>${esc(fmtDate(date))} değerlendirmesi</small>` : '') + esc(text);
+            }
+            $('wkNote').value = store.get('weeklyNote', '') || '';
+            $('wkNote').addEventListener('input', e => store.set('weeklyNote', e.target.value));
+            $('wkSaveCode').addEventListener('click', () => {
+                const c = codeIn.value.trim();
+                if (!c) return;
+                store.set('weeklyCode', c); codeIn.value = '';
+                show('Kod kaydedildi. "Bu haftayı değerlendir"e dokunabilirsiniz.');
+                paint();
+            });
+            $('wkForget').addEventListener('click', () => { store.set('weeklyCode', null); show('Kod silindi.'); paint(); });
+            go.addEventListener('click', async () => {
+                go.disabled = true; go.textContent = 'Değerlendiriliyor… (yarım dakika sürebilir)';
+                show('');
+                try {
+                    const res = await fetch(WEEKLY_API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ code: store.get('weeklyCode', ''), week: weekSummary() }) });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok && data.text) {
+                        store.set('weekly:last', { date: todayKey(), text: data.text });
+                        show(data.text, todayKey());
+                    } else {
+                        if (res.status === 401) store.set('weeklyCode', null);
+                        show(data.error || `Bir sorun oldu (${res.status}). Biraz sonra tekrar deneyin.`, null, true);
+                    }
+                } catch (e) {
+                    show('Sunucuya ulaşılamadı. İnternet yoksa ya da operatörünüz vercel.app adresini engelliyorsa VPN açıp tekrar deneyin.', null, true);
+                }
+                go.textContent = 'Bu haftayı değerlendir';
+                paint();
+            });
+            const last = store.get('weekly:last', null);
+            if (last) show(last.text, last.date);
+            paint();
+        })();
         // Rehber ilk haftalarda açık gelsin, program oturunca katlansın
         document.getElementById('guideWrap').open = renderHist() < 3;
 

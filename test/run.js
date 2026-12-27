@@ -220,6 +220,46 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     ok(!p.errs.length, 'konsol hatası yok ' + p.errs.join(' | '));
     await ctx.close();
   }
+  cur = 'Haftalık değerlendirme';
+  {
+    const ctx = await b.newContext({ acceptDownloads: true, serviceWorkers: 'block' });
+    const p = await page(ctx);
+    let sent = null, reply = { status: 200, body: { text: 'Bu hafta: 1 antrenman.\n- Devam' } };
+    await p.route('https://bodybuild.vercel.app/api/weekly', r => { sent = JSON.parse(r.request().postData()); r.fulfill({ status: reply.status, contentType: 'application/json', body: JSON.stringify(reply.body) }); });
+    await p.goto(BASE); await p.waitForTimeout(300);
+    await p.click('#weekly summary');
+    ok(await p.$eval('#wkGo', e => e.disabled) && !(await p.isVisible('#wkForget')), 'kod yokken düğme kapalı, Kodu sil görünmüyor');
+    await p.fill('#wkCode', 'deneme-kod'); await p.click('#wkSaveCode');
+    ok(!(await p.$eval('#wkGo', e => e.disabled)), 'kod kaydedilince düğme açık');
+    ok(!(await p.isVisible('#wkCodeRow')) && await p.isVisible('#wkForget'), 'kod kutusu gizlendi, Kodu sil göründü');
+    await p.fill('#wkNote', 'hedefim düzenli gelmek');
+    await p.fill('.ex[data-i="2"] [data-w]', '60'); await p.fill('.ex[data-i="2"] [data-r]', '13');
+    await doAll(p);
+    await p.click('#wkGo'); await p.waitForTimeout(400);
+    eq(sent && sent.code, 'deneme-kod', 'kod gönderildi');
+    eq(sent.week.son_7_gun.at(-1).antrenman, 'A Günü', 'bugünkü antrenman özette');
+    const lp = sent.week.hareketler.find(h => h.hareket === 'Leg Press');
+    eq(lp && lp.gecmis.at(-1), { tarih: '2026-12-21', kg: '60', tekrar: '13' }, 'Leg Press geçmişi özette');
+    eq(sent.week.kullanici_notu, 'hedefim düzenli gelmek', 'not özette');
+    ok((await p.textContent('#wkOut')).includes('Bu hafta: 1 antrenman.'), 'yorum gösterildi');
+    await p.reload(); await p.waitForTimeout(300);
+    ok((await p.textContent('#wkOut')).includes('Bu hafta: 1 antrenman.'), 'son yorum yenilemede duruyor');
+    ok((await p.textContent('#wkWhen')).includes('21 Aralık'), 'başlıkta son tarih');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#exportData')]);
+    const f = path.join(SHOTS, 'yedek2.json'); await dl.saveAs(f);
+    ok(!('idman:weeklyCode' in JSON.parse(fs.readFileSync(f, 'utf8')).data), 'erişim kodu yedek dosyasına girmiyor');
+    reply = { status: 401, body: { error: 'Erişim kodu yanlış.' } };
+    await p.click('#weekly summary').catch(() => {}); if (!(await p.$eval('#weekly', d => d.open))) await p.click('#weekly summary');
+    await p.click('#wkGo'); await p.waitForTimeout(400);
+    eq(await p.textContent('#wkOut'), 'Erişim kodu yanlış.', 'yanlış kod mesajı');
+    ok(await p.isVisible('#wkCodeRow'), 'yanlış kodda kod kutusu geri geldi');
+    await p.unroute('https://bodybuild.vercel.app/api/weekly');
+    await p.route('https://bodybuild.vercel.app/api/weekly', r => r.abort('connectionreset'));
+    await p.fill('#wkCode', 'deneme-kod'); await p.click('#wkSaveCode'); await p.click('#wkGo'); await p.waitForTimeout(400);
+    ok((await p.textContent('#wkOut')).includes('VPN'), 'bağlantı kopunca VPN önerisi');
+    ok(!p.errs.length, 'konsol hatası yok ' + p.errs.join(' | '));
+    await ctx.close();
+  }
   cur = 'Eski veri taşıma';
   {
     const ctx = await b.newContext({ serviceWorkers: 'block' });
