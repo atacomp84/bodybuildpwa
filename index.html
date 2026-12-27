@@ -348,6 +348,11 @@
         .wk-out:empty { display: none; }
         .wk-out.err { color: var(--hl-2); }
         .wk-out small { display: block; margin-bottom: 6px; color: var(--faint); }
+        .walk-log { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: .78rem; color: var(--muted); }
+        .walk-log label { display: inline-flex; align-items: center; gap: 6px; }
+        .walk-log input { width: 64px; height: 36px; border-radius: 10px; padding: 0 8px; text-align: center; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font: inherit; font-weight: 700; font-size: .9rem; }
+        .walk-log input:focus { outline: none; border-color: var(--green); }
+        .walk-speed { font-weight: 700; color: var(--green); }
         .walk-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: .82rem; font-weight: 700; border: 1.5px solid var(--green); background: transparent; color: var(--green); }
         .walk-btn[aria-pressed="true"] { background: var(--green); color: #fff; }
 
@@ -839,7 +844,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 34, date: '27 Aralık 2026' };
+        const APP_VERSION = { number: 35, date: '27 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -1109,7 +1114,7 @@
         // --- Son 4 hafta takvimi ---
         function renderHist() {
             const t = new Date(); t.setHours(12, 0, 0, 0);
-            let trained = 0, walks = 0;
+            let trained = 0, walks = 0, walkKm = 0;
             const cells = [];
             for (let k = 27; k >= 0; k--) {
                 const d = new Date(t); d.setDate(t.getDate() - k);
@@ -1117,19 +1122,29 @@
                 // Kayıt: { day, light, walk } antrenman günü; { walk: true } sadece yürüyüş yapılan gün
                 const day = h && h.day && (DAYS.find(x => x.id === h.day) || { short: 'Antrenman' });
                 if (day) trained++;
-                if (h && h.walk) walks++;
-                const parts = [day ? day.short + (h.light ? ' (hafif)' : '') : '', h && h.walk ? 'yürüyüş' : ''].filter(Boolean).join(' + ');
+                if (h && h.walk) { walks++; walkKm += num(h.km) > 0 ? num(h.km) : 0; }
+                const parts = [day ? day.short + (h.light ? ' (hafif)' : '') : '', h && h.walk ? 'yürüyüş' + (num(h.km) > 0 ? ` ${h.km} km` : '') + (num(h.min) > 0 ? ` ${h.min} dk` : '') : ''].filter(Boolean).join(' + ');
                 const title = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' }) + (parts ? ' · ' + parts : '');
                 cells.push(`<span class="hist-day${day ? ' train' : ''}${day && h.light ? ' light' : ''}${h && h.walk ? ' walk' : ''}${k === 0 ? ' today' : ''}" style="--dc:${day && day.color ? dayColor(day) : 'var(--accent)'}" title="${title}"></span>`);
             }
             document.getElementById('hist').innerHTML = `
-                <div class="hist-top"><span>Son 4 hafta</span><span><b>${trained}</b> antrenman · <b>${walks}</b> yürüyüş</span></div>
+                <div class="hist-top"><span>Son 4 hafta</span><span><b>${trained}</b> antrenman · <b>${walks}</b> yürüyüş${walkKm ? ` · <b>${String(Math.round(walkKm * 10) / 10).replace('.', ',')}</b> km` : ''}</span></div>
                 <div class="hist-grid">${cells.join('')}</div>
                 <div class="hist-bottom">
                     <div class="hist-legend"><span><i style="background:var(--accent)"></i>Antrenman</span><span><i style="background:var(--accent);opacity:.45"></i>Hafif gün</span><span><i style="background:var(--surface-3);box-shadow:inset -3px -3px 0 0 #fff"></i>Yürüyüş</span></div>
                     <button class="walk-btn" id="walkToday" aria-pressed="${walkedToday()}">${ICON.walk} ${walkedToday() ? 'Bugün yürüdüm ✓' : 'Bugün yürüdüm'}</button>
-                </div>`;
+                </div>
+                ${walkedToday() ? walkLogHTML() : ''}`;
             return trained;
+        }
+        // Yürüyüş hızı: km ve dakikadan ortalama km/sa ve km başına süre
+        function walkStats(h) {
+            const km = num(h && h.km), min = num(h && h.min);
+            if (!(km > 0 && min > 0)) return null;
+            const kmh = km / (min / 60), pace = min / km;
+            if (kmh < 1 || kmh > 15) return null; // yazım hatası gibi duran değerler
+            return { km, min, kmh, pace,
+                text: `ort. ${String(kmh.toFixed(1)).replace('.', ',')} km/sa · ${Math.floor(pace)}:${String(Math.round((pace % 1) * 60)).padStart(2, '0')} dk/km` };
         }
         const walkedToday = () => !!(store.get('hist:' + todayKey(), null) || {}).walk;
         // Yürüyüş her gün işaretlenebilir (antrenman olsun olmasın); antrenman kaydı korunur
@@ -1137,13 +1152,32 @@
             const key = 'hist:' + todayKey();
             const h = store.get(key, null) || {};
             const n = { ...h, walk: !h.walk };
+            if (!n.walk) { delete n.km; delete n.min; }
             store.set(key, n.day || n.walk ? n : null);
             if (navigator.vibrate) navigator.vibrate(20);
             renderHist();
             const day = DAYS.find(d => d.id === activeId);
             if (day && document.getElementById('walkSlot')) updateProgress(day, store.get('last:' + day.id, null));
         }
+        function walkLogHTML() {
+            const h = store.get('hist:' + todayKey(), null) || {}, st = walkStats(h);
+            return `<div class="walk-log">
+                <label>Mesafe <input data-walk="km" type="text" inputmode="decimal" autocomplete="off" placeholder="—" value="${esc(h.km || '')}"> km</label>
+                <label>Süre <input data-walk="min" type="text" inputmode="numeric" autocomplete="off" placeholder="—" value="${esc(h.min || '')}"> dk</label>
+                <span class="walk-speed" id="walkSpeed">${st ? st.text : ''}</span>
+            </div>`;
+        }
         document.getElementById('hist').addEventListener('click', e => { if (e.target.closest('#walkToday')) toggleWalk(); });
+        // Yazarken yeniden çizme yok (klavye kapanmasın): kaydet, yalnızca hız satırını güncelle
+        document.getElementById('hist').addEventListener('input', e => {
+            const f = e.target.dataset.walk;
+            if (!f) return;
+            const key = 'hist:' + todayKey(), h = store.get(key, null) || { walk: true };
+            h[f] = e.target.value.trim();
+            store.set(key, h);
+            const st = walkStats(h);
+            document.getElementById('walkSpeed').textContent = st ? st.text : '';
+        });
         // Yol haritası: ilk antrenman (ya da Başlangıç dönemi) tarihinden bu yana geçen güne göre aşamayı işaretle
         function renderRoad() {
             let first = beginStart();
@@ -1170,6 +1204,7 @@
                 const date = dayKey(k), h = store.get('hist:' + date, null) || {}, c = store.get('check:' + date, null) || {};
                 const day = h.day && DAYS.find(d => d.id === h.day);
                 son7.push({ tarih: date, antrenman: day ? day.short : null, hafif_gun: !!(day && h.light), yuruyus: !!h.walk,
+                    ...(h.walk && walkStats(h) ? { yuruyus_km: walkStats(h).km, yuruyus_dk: walkStats(h).min, ort_hiz_kmsa: +walkStats(h).kmh.toFixed(1) } : {}),
                     uyku: LEVEL.sleep[c.sleep] ?? null, kaygi: LEVEL.anx[c.anx] ?? null });
             }
             let son28 = 0;

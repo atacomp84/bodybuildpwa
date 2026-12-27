@@ -147,8 +147,17 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     await p.click('#walkToday');
     eq(await ls(p, 'hist:2026-12-21'), { walk: true }, 'antrenmansız yürüyüş kaydı');
     ok((await p.textContent('.hist-top')).includes('0 antrenman · 1 yürüyüş'), 'sayaçlar doğru');
+    await p.fill('.walk-log [data-walk="km"]', '3,2'); await p.fill('.walk-log [data-walk="min"]', '40');
+    eq(await p.textContent('#walkSpeed'), 'ort. 4,8 km/sa · 12:30 dk/km', 'yürüyüş hızı hesaplandı');
+    eq(await ls(p, 'hist:2026-12-21'), { walk: true, km: '3,2', min: '40' }, 'km ve dk kaydedildi');
+    await p.reload(); await p.waitForTimeout(300);
+    eq(await p.inputValue('.walk-log [data-walk="km"]'), '3,2', 'yenilemede km duruyor');
+    ok((await p.textContent('.hist-top')).includes('3,2 km'), 'takvimde toplam km');
+    await p.click('.ex[data-i="0"] .set-btn[data-set="1"]');
+    eq(await p.textContent('#walkSpeed'), 'ort. 4,8 km/sa · 12:30 dk/km', 'set işaretleyince hız satırı korunuyor');
     await p.click('#walkToday');
     eq(await ls(p, 'hist:2026-12-21'), null, 'yürüyüş geri alındı');
+    ok(!(await p.$('.walk-log')), 'geri alınca km/dk kutuları kalktı');
     ok(!p.errs.length, 'konsol hatası yok ' + p.errs.join(' | '));
     await ctx.close();
   }
@@ -235,12 +244,14 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     await p.fill('#wkNote', 'hedefim düzenli gelmek');
     await p.fill('.ex[data-i="2"] [data-w]', '60'); await p.fill('.ex[data-i="2"] [data-r]', '13');
     await doAll(p);
+    await p.click('#walkToday'); await p.fill('.walk-log [data-walk="km"]', '2'); await p.fill('.walk-log [data-walk="min"]', '30');
     await p.click('#wkGo'); await p.waitForTimeout(400);
     eq(sent && sent.code, 'deneme-kod', 'kod gönderildi');
     eq(sent.week.son_7_gun.at(-1).antrenman, 'A Günü', 'bugünkü antrenman özette');
     const lp = sent.week.hareketler.find(h => h.hareket === 'Leg Press');
     eq(lp && lp.gecmis.at(-1), { tarih: '2026-12-21', kg: '60', tekrar: '13' }, 'Leg Press geçmişi özette');
     eq(sent.week.kullanici_notu, 'hedefim düzenli gelmek', 'not özette');
+    eq([sent.week.son_7_gun.at(-1).yuruyus_km, sent.week.son_7_gun.at(-1).ort_hiz_kmsa], [2, 4], 'yürüyüş km ve hız özette');
     ok((await p.textContent('#wkOut')).includes('Bu hafta: 1 antrenman.'), 'yorum gösterildi');
     await p.reload(); await p.waitForTimeout(300);
     ok((await p.textContent('#wkOut')).includes('Bu hafta: 1 antrenman.'), 'son yorum yenilemede duruyor');
