@@ -191,6 +191,35 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     ok(!p.errs.length, 'konsol hatası yok ' + p.errs.join(' | '));
     await ctx.close();
   }
+  cur = 'Sıra (son yapılan gün)';
+  {
+    const [ctx, p] = await fresh();
+    const wake = days => p.evaluate(d => { __adv(d * 864e5); document.dispatchEvent(new Event('visibilitychange')); }, days).then(() => p.waitForTimeout(200));
+    const active = () => p.getAttribute('.tab[aria-selected="true"]', 'data-id');
+    const lockedTabs = () => p.$$eval('.tab[disabled]', t => t.map(x => x.dataset.id));
+    await doAll(p);
+    eq(await p.textContent('#todayPill'), 'Bugün: A Günü ✓ · Sıradaki: B Günü', 'A bitince etiket');
+    eq(await lockedTabs(), [], 'aynı gün içinde kilit yok');
+    await wake(1);
+    eq(await active(), 'fbB', 'ertesi gün B açılıyor');
+    eq(await lockedTabs(), ['fbA'], 'A kilitli');
+    ok((await p.textContent('#todayPill')).includes('Dün antrenman yaptınız'), 'dün antrenman notu');
+    await p.click('.tab[data-id="fbA"]', { force: true });
+    eq(await active(), 'fbB', 'kilitli sekmeye dokununca değişmiyor');
+    await wake(4);
+    eq(await active(), 'fbB', 'günler kaçırılınca yine B (program kaymıyor)');
+    eq(await p.textContent('#todayPill'), 'Sıradaki antrenman: B Günü', 'kaçırılan günlerden sonra etiket');
+    await doAll(p);
+    await wake(1);
+    eq(await active(), 'fbC', 'B bitince sıradaki C');
+    eq(await lockedTabs(), ['fbB'], 'B kilitli');
+    await doAll(p);
+    await wake(2);
+    eq(await active(), 'fbA', 'C bitince başa dön: A');
+    eq(await lockedTabs(), ['fbC'], 'C kilitli');
+    ok(!p.errs.length, 'konsol hatası yok ' + p.errs.join(' | '));
+    await ctx.close();
+  }
   cur = 'Eski veri taşıma';
   {
     const ctx = await b.newContext({ serviceWorkers: 'block' });

@@ -188,6 +188,7 @@
         .tab .t-bar { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--c); width: 0; transition: width .4s; }
         .tab[aria-selected="true"] { border-color: var(--c); background: color-mix(in srgb, var(--c) 14%, var(--surface)); }
         .tab[aria-selected="true"] .t-name { color: var(--c); }
+        .tab.locked { opacity: .45; cursor: not-allowed; box-shadow: none; }
         .tab .t-today { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px color-mix(in srgb, var(--c) 30%, transparent); }
 
         /* --- GÜN BAŞLIĞI --- */
@@ -576,7 +577,7 @@
                 </h3>
                 <p>Bir seti işaretlediğinizde dinlenme sayacı otomatik başlar. Süreler kalbi zorlamamak için bilerek uzun tutuldu.</p>
                 <div class="rest-rows">
-                    <div class="rest-row">Leg Press (Pazartesi ve Cuma) <b>2,5 dk</b></div>
+                    <div class="rest-row">Leg Press (A ve C günü) <b>2,5 dk</b></div>
                     <div class="rest-row">Diğer büyük hareketler <b>2 dk</b> · küçük hareketler <b>1,5 dk</b></div>
                     <div class="rest-row">Hazır hissetmiyorsanız <b>+15 sn uzatın</b></div>
                 </div>
@@ -811,7 +812,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 32, date: '27 Aralık 2026' };
+        const APP_VERSION = { number: 33, date: '27 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -1011,22 +1012,49 @@
             store.set('keys:byName', true);
         }
 
-        // Bugün hangi gün? Antrenman günü değilse sıradakini öner.
-        // Yüklü uygulama arka planda canlı kalır; gün değişince computeToday yeniden çağrılır (bkz. onWake).
-        let todayDay, nextDay, shownDate;
+        // Takvimdeki antrenman günleri ({ date, day }), eskiden yeniye
+        function trainedDays() {
+            const out = [];
+            try {
+                for (let k = 0; k < localStorage.length; k++) {
+                    const key = localStorage.key(k), m = key.match(/^idman:hist:(\d{4}-\d{2}-\d{2})$/);
+                    const h = m && store.get(key.slice(6), null);
+                    if (h && h.day && DAYS.some(d => d.id === h.day)) out.push({ date: m[1], day: h.day });
+                }
+            } catch (e) {}
+            return out.sort((x, y) => x.date < y.date ? -1 : 1);
+        }
+        // Sıra, son tamamlanan günden sonraki gündür (A → B → C → A): antrenman kaçarsa program kaymaz, kalınan yerden
+        // devam eder. Son yapılan gün (bugün yapılmadıysa) kilitlenir, üst üste aynı gün yapılmaz.
+        // Hiç kayıt yokken haftanın gününe bakılır (Pazartesi A, Çarşamba B, Cuma C).
+        // Yüklü uygulama arka planda canlı kalır; gün değişince yeniden hesaplanır (bkz. onWake), her çizimde de güncellenir.
+        let todayDay, nextDay, shownDate, doneTodayDay = null, lockedId = null, hasHistory = false;
         function computeToday() {
             shownDate = todayKey();
-            const wd = new Date().getDay();
-            todayDay = DAYS.find(d => d.weekday === wd);
-            nextDay = todayDay || DAYS.find(d => d.weekday > wd) || DAYS[0];
-            document.getElementById('todayPill').textContent = todayDay
-                ? `Bugün: ${todayDay.short}`
-                : `Bugün dinlenme · Sıradaki: ${nextDay.weekdayName} (${nextDay.short})`;
+            const hist = trainedDays(), last = hist[hist.length - 1];
+            const pill = document.getElementById('todayPill');
+            hasHistory = !!last;
+            if (!last) {
+                const wd = new Date().getDay();
+                todayDay = DAYS.find(d => d.weekday === wd);
+                nextDay = todayDay || DAYS.find(d => d.weekday > wd) || DAYS[0];
+                doneTodayDay = null; lockedId = null;
+                pill.textContent = todayDay ? `Bugün: ${todayDay.short}` : `Bugün dinlenme · Sıradaki: ${nextDay.weekdayName} (${nextDay.short})`;
+                return;
+            }
+            const i = DAYS.findIndex(d => d.id === last.day);
+            nextDay = DAYS[(i + 1) % DAYS.length];
+            todayDay = null;
+            doneTodayDay = last.date === shownDate ? DAYS[i] : null;
+            lockedId = doneTodayDay ? null : last.day;
+            const gap = Math.round((new Date(shownDate) - new Date(last.date)) / 864e5);
+            pill.textContent = doneTodayDay ? `Bugün: ${doneTodayDay.short} ✓ · Sıradaki: ${nextDay.short}`
+                : gap === 1 ? `Sıradaki: ${nextDay.short} · Dün antrenman yaptınız, bugün dinlenmek de iyi`
+                : `Sıradaki antrenman: ${nextDay.short}`;
         }
         computeToday();
-
-        // Antrenman günüyse o gün, dinlenme günüyse sıradaki gün açılır (pill ile tutarlı).
-        let activeId = (todayDay || nextDay).id;
+        const startDayId = () => (doneTodayDay || todayDay || nextDay).id;
+        let activeId = startDayId();
 
         // --- Isınma işareti (günlük) ---
         const warmBtn = document.getElementById('warmDone');
@@ -1123,9 +1151,14 @@
         function renderTabs() {
             tabsEl.innerHTML = DAYS.map(d => {
                 const pct = Math.round(doneCount(d, getDone(d.id)) / totalSets(d) * 100);
-                return `<button class="tab" role="tab" style="--c:${dayColor(d)}" data-id="${d.id}" aria-selected="${d.id === activeId}">
-                    ${todayDay && todayDay.id === d.id ? '<span class="t-today" title="Bugün"></span>' : ''}
-                    <span class="t-day">${d.weekdayName}</span>
+                const locked = d.id === lockedId;
+                const mark = doneTodayDay || todayDay || nextDay;
+                // Kayıt varken üst satır durumu gösterir; yokken haftanın günü
+                const label = !hasHistory ? d.weekdayName
+                    : locked ? '✓ Son yapılan' : doneTodayDay && d.id === doneTodayDay.id ? 'Bugün ✓' : d.id === nextDay.id ? 'Sıradaki' : 'Sonra';
+                return `<button class="tab${locked ? ' locked' : ''}" role="tab" style="--c:${dayColor(d)}" data-id="${d.id}" aria-selected="${d.id === activeId}"${locked ? ' disabled title="Son yapılan gün; sıradaki günle devam edin"' : ''}>
+                    ${mark.id === d.id ? '<span class="t-today" title="Sıradaki"></span>' : ''}
+                    <span class="t-day">${label}</span>
                     <span class="t-name">${d.short}</span>
                     <span class="t-bar" style="width:${pct}%"></span>
                 </button>`;
@@ -1133,7 +1166,7 @@
         }
         tabsEl.addEventListener('click', e => {
             const t = e.target.closest('.tab');
-            if (!t || t.dataset.id === activeId) return;
+            if (!t || t.disabled || t.dataset.id === activeId) return;
             activeId = t.dataset.id;
             render();
             const bar = document.querySelector('.tabs-bar');
@@ -1145,6 +1178,7 @@
         function render() {
             const day = DAYS.find(d => d.id === activeId);
             const done = getDone(day.id);
+            computeToday(); // tamamlanan / geri alınan gün sırayı ve kilidi değiştirir
             document.documentElement.style.setProperty('--accent', dayColor(day));
             document.documentElement.style.setProperty('--accent-soft', dayColor(day) + (theme() === 'dark' ? '24' : '1c'));
             renderTabs();
@@ -1293,6 +1327,8 @@
             const h = store.get(key, null);
             if (finished) store.set(key, { day: day.id, walk: !!(h && h.walk), light: isLight() });
             else if (h && h.day === day.id) store.set(key, h.walk ? { walk: true } : null);
+            computeToday();
+            renderTabs();
             renderHist();
         }
 
@@ -1494,7 +1530,7 @@
         function onWake() {
             if (todayKey() === shownDate) return;
             computeToday();
-            activeId = (todayDay || nextDay).id;
+            activeId = startDayId();
             paintWarm();
             render();
         }
