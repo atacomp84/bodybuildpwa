@@ -747,17 +747,18 @@
                 ]
             },
             {
-                id: 'fbB', short: 'B Günü', title: 'Gün B · Tüm Vücut', muscles: 'Ön Bacak · Kalça · Üst Göğüs · Sırt · Arka Omuz · Pazu',
+                id: 'fbB', short: 'B Günü', title: 'Gün B · Tüm Vücut', muscles: 'Ön Bacak · Arka Bacak · Üst Göğüs · Sırt · Arka Omuz · Pazu',
                 weekday: 3, weekdayName: 'Çarşamba', color: { light: '#0e7490', dark: '#22d3ee' },
                 exercises: [
                     { name: 'Leg Extension', target: 'Ön Bacak', img: 'LEG-EXTENSION.gif', video: ys('iQ92TuvBqRo'),
                       sets: 3, reps: '12-15', rest: 120,
                       tip: 'Oturarak, sırt destekli. Bacakları savurmayın; yavaş kaldırın, en tepede 1 saniye sıkıştırın.',
                       alts: [['Banka Otur-Kalk (Box Squat)', yt('7LpLZOdz68A'), 'Arkanıza konan sehpaya oturup kalkın; önce ağırlıksız', 'Box-Squat.gif']] },
-                    { name: 'Hip Abduction (makine)', target: 'Kalça', img: 'Hip-Abduction.gif', video: yt('G_8LItOiZ0Q'),
+                    // Salonda abdüksiyon makinesi yok: arka bacağa ikinci gün (haftada 2 kez daha dengeli)
+                    { name: 'Seated Leg Curl', target: 'Arka Bacak', img: 'Seated-Leg-Curl.gif', video: ys('yJ_KpXrN8hs'),
                       sets: 2, reps: '12-15', rest: 90,
-                      tip: 'Oturarak, sırt destekli. Dizleri yavaşça dışa açın, en dışta 1 sn tutun, kontrollü kapatın. Kalçanın yan kaslarını çalıştırır; çok sakin bir hareket.',
-                      alts: [['Hip Thrust (makine)', yt('9vK4GVohtHE'), 'Kalçanın büyük kası; makinesi varsa ve oturup kalkmak rahatsa', 'Hip-Thrust.gif'], ['Glute Bridge', yt('OUgsJ8-Vi0E'), 'Yerde; birkaç ay sonra, yere inip kalkmak rahat geldiğinde', 'Glute-Bridge.gif']] },
+                      tip: 'Pazartesi kullandığınız makine; bugün 2 set yeter. Oturarak, sırt destekli. Topukları aşağı çekerken sıkıştırın, yavaşça bırakın.',
+                      alts: [['Lastikle Kalça Açma (oturarak)', yt('YpqXcc8xCQs'), 'Sehpaya oturun, dizlerin hemen üstüne mini lastik takın, dizleri dışa açın. Kalçanın yan kaslarını çalıştırır', 'Band-Hip-Abduction.gif'], ['Hip Abduction (makine)', yt('G_8LItOiZ0Q'), 'Salonda makinesi olursa', 'Hip-Abduction.gif']] },
                     { name: 'Incline Chest Press (makine)', target: 'Üst Göğüs', img: 'f1/Incline-Dumbbell-Press.gif', video: yt('I_dcachDaRI'),
                       sets: 3, reps: '10-12', rest: 120,
                       tip: 'Görseldeki açının makinesi: sırt yaslı, sabit yol; dambılları yerine taşımak ya da bırakmak gerekmez. Kolları tam kilitlemeden itin.',
@@ -810,7 +811,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 31, date: '21 Aralık 2026' };
+        const APP_VERSION = { number: 32, date: '27 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;

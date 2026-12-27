@@ -41,7 +41,7 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]);
   scripts.forEach((s, i) => { const f = path.join(SHOTS, `s${i}.js`); fs.writeFileSync(f, s); try { execSync(`node --check ${f}`); ok(true, `script ${i + 1} sözdizimi`); } catch (e) { ok(false, `script ${i + 1} sözdizimi: ${e.message}`); } });
   const used = [...new Set([...html.matchAll(/['"]([^'"]+\.(?:gif|jpg))['"]/g)].map(m => m[1]))];
-  const cached = [...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]);
+  const cached = [...new Set([...sw.matchAll(/'\.\/([^']+)'/g)].map(m => m[1]))];
   const missing = used.filter(f => !fs.existsSync(path.join(ROOT, f)));
   ok(!missing.length, `kullanılan ${used.length} görselin hepsi diskte ${missing.join(', ')}`);
   const notCached = used.filter(f => !cached.includes(f));
@@ -246,9 +246,10 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     await p.reload(); await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 15000 });
     // resimlerin arka planda önbelleğe girmesini bekle
     const cacheCount = () => p.evaluate(async () => { const k = (await caches.keys()).find(k => k.startsWith('idman-app-v')); return k ? (await (await caches.open(k)).keys()).length : 0; });
-    for (let t = 0; t < 60 && (await cacheCount()) < 46; t++) await p.waitForTimeout(500);
+    const expectN = cached.length + 1; // './' kökü de önbellekte
+    for (let t = 0; t < 60 && (await cacheCount()) < expectN; t++) await p.waitForTimeout(500);
     const n = await p.evaluate(async () => { const c = await caches.open((await caches.keys())[0]); return (await c.keys()).length; });
-    ok(n >= 46, `önbellekte ${n} dosya (9 ana dosya + 37 resim)`);
+    ok(n >= expectN, `önbellekte ${n} / ${expectN} dosya`);
     await ctx.setOffline(true);
     await p.reload(); await p.waitForTimeout(500);
     ok((await p.textContent('h1')).includes('İdman'), 'internet yokken açılıyor');
