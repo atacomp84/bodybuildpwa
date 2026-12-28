@@ -337,19 +337,6 @@
         .road li.now { border-color: var(--accent); background: var(--accent-soft); }
         .road li.now b::after { content: " · şu an"; color: var(--accent); }
         .road .road-note { margin: 8px 0 0; font-size: .76rem; color: var(--faint); }
-        .wk-row { display: flex; gap: 8px; margin-top: 10px; }
-        .wk-row input, .wk-note textarea { flex: 1; min-width: 0; border-radius: 10px; padding: 8px 10px; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font: inherit; font-size: .86rem; }
-        .wk-row input { height: 40px; }
-        .wk-note { display: block; margin-top: 10px; font-size: .76rem; color: var(--muted); }
-        .wk-note textarea { display: block; width: 100%; margin-top: 4px; resize: vertical; }
-        .wk-go { width: 100%; margin-top: 10px; }
-        .wk-go:disabled { opacity: .6; }
-        .wk-alt { width: 100%; justify-content: center; margin-top: 8px; padding: 10px 12px; }
-        .wk-copybox { display: block; width: 100%; margin-top: 8px; border-radius: 10px; padding: 8px; font: inherit; font-size: .72rem; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); }
-        .wk-out { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: .86rem; white-space: pre-wrap; }
-        .wk-out:empty { display: none; }
-        .wk-out.err { color: var(--hl-2); }
-        .wk-out small { display: block; margin-bottom: 6px; color: var(--faint); }
         .walk-log { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: .78rem; color: var(--muted); }
         .walk-log label { display: inline-flex; align-items: center; gap: 6px; }
         .walk-log input { width: 64px; height: 36px; border-radius: 10px; padding: 0 8px; text-align: center; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font: inherit; font-weight: 700; font-size: .9rem; }
@@ -545,23 +532,6 @@
                 <li data-from="180"><b>6-12. ay · Değerlendirme</b>Program sürer. Uyku ve düzen iyiyken çoğu harekette 3-4 hafta ne kilo ne tekrar artıyorsa bir sonraki programa geçme zamanı.</li>
             </ol>
             <p class="road-note">Her aşamada: haftada 3 antrenman, boş günlerde 30 dk yürüyüş, setlerde 2-3 tekrar yedekte.</p>
-        </details>
-
-        <!-- Haftalık değerlendirme: son 7 günün özeti, kullanıcının kendi API anahtarıyla doğrudan Claude API'ye gider -->
-        <details class="road" id="weekly">
-            <summary><b>📝 Haftalık değerlendirme</b><small id="wkWhen"></small></summary>
-            <div class="wk-row" id="wkCodeRow">
-                <input id="wkCode" type="password" placeholder="Claude API anahtarı (sk-ant-…)" autocomplete="off" aria-label="Claude API anahtarı">
-                <button class="ghost-btn" id="wkSaveCode" type="button">Kaydet</button>
-            </div>
-            <label class="wk-note">Kendinize dair not (isteğe bağlı, yalnızca bu telefonda durur)
-                <textarea id="wkNote" rows="2" placeholder="Ör. hedefim, bu hafta zorlandığım bir şey"></textarea>
-            </label>
-            <button class="btn primary wk-go" id="wkGo" type="button">Bu haftayı değerlendir</button>
-            <button class="ghost-btn wk-alt" id="wkCopy" type="button">Anahtarsız: Claude uygulamasında değerlendir</button>
-            <textarea class="wk-copybox" id="wkCopyBox" rows="6" readonly hidden aria-label="Claude'a yapıştırılacak metin"></textarea>
-            <div class="wk-out" id="wkOut" role="status"></div>
-            <p class="road-note">Son 7 günün özeti (antrenmanlar, kilolar, yürüyüş, uyku ve kaygı cevapları, notunuz) değerlendirme için Claude'a gönderilir. Anahtarınız yalnızca bu telefonda saklanır, yedek dosyasına girmez. <button class="ghost-btn" id="wkForget" type="button" hidden>Anahtarı sil</button></p>
         </details>
 
         <!-- Gün sekmeleri -->
@@ -848,7 +818,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 37, date: '28 Aralık 2026' };
+        const APP_VERSION = { number: 38, date: '28 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -894,7 +864,7 @@
         // --- Verileri dışa / içe aktar (adres ya da telefon değişince taşımak için) ---
         // localStorage adrese bağlıdır: vercel.app'teki kayıtlar github.io'da görünmez, elle taşınır.
         (() => {
-            const SKIP = /^idman:(timer|installLater|weeklyCode|weeklyKey)$/; // geçici / cihaza özgü / gizli kayıtlar taşınmaz
+            const SKIP = /^idman:(timer|installLater)$/; // geçici / cihaza özgü kayıtlar taşınmaz
             const msgEl = document.getElementById('dataMsg');
             const importBtn = document.getElementById('importData');
             const fileIn = document.getElementById('importFile');
@@ -1029,7 +999,7 @@
         // Hafif günde yazılan kilo/tekrar ayrı saklanır (wl:/rl:); normal günün değerlerinin üstüne yazılmaz
         const fieldKey = (kind, day, i) => `${isLight() ? kind + 'l' : kind}:${exKey(day, i)}`;
         // "Geçen sefer" kaydı: normal günün kilo/tekrarı (çift yükseltme önerisi için)
-        // Ayrıca tarihli geçmiş (xlog:): haftalık değerlendirme gelişimi buradan görür; aynı gün tek kayıt, son 30
+        // Ayrıca tarihli geçmiş (xlog:): hareket başına gelişim kaydı; aynı gün tek kayıt, son 30
         const savePrev = (day, i) => {
             const rec = { date: todayKey(), w: store.get(`w:${exKey(day, i)}`, ''), r: store.get(`r:${exKey(day, i)}`, '') };
             store.set(`prev:${exKey(day, i)}`, rec);
@@ -1197,158 +1167,8 @@
             items.forEach(li => li.classList.toggle('now', li === cur));
             document.getElementById('roadNow').textContent = first ? `${Math.floor(days / 7) + 1}. hafta` : 'Başlarken';
         }
-        // --- Haftalık değerlendirme ---
-        // Sunucu yok: istek kullanıcının kendi anahtarıyla doğrudan api.anthropic.com'a gider (operatör engeline takılmaz).
-        // Uygulamanın derleme adımı olmadığı için SDK yerine resmi HTTP biçimi kullanılır.
-        const WEEKLY_MODEL = 'claude-opus-5-6';
-        const WEEKLY_SYSTEM = `Sen sakin ve cesaret verici bir antrenman koçusun. Kullanıcı yeni başlayan biri ve haftada 3 gün,
-tüm vücut, makine ağırlıklı bir program yapıyor (A / B / C günleri). Sana son 7 günün verisi JSON olarak gelir.
-
-Türkçe ve "siz" diliyle, en fazla 200 kelime yaz. Düz metin kullan: başlık için satır başında tek kelime ve iki nokta,
-maddeler için "- ". Markdown işareti (#, **) kullanma.
-
-Sıra:
-Bu hafta: Neler iyi gitti; veriden somut örnekle (antrenman sayısı, yürüyüş, tamamlanan setler).
-Gelişim: Kilo ve tekrar değişimi. "gecmis" alanında önceki kayıt yoksa bunu açıkça söyle; uydurma.
-Gelecek hafta: En fazla 3 küçük, uygulanabilir öneri.
-
-Kurallar:
-- Hastalık, teşhis, tıbbi risk ya da belirti adı verme. Korkutucu, suçlayıcı ya da baskı kuran ifade kullanma.
-- Kaçırılan antrenmanı normal karşıla; "gelmek yeter" yaklaşımını koru.
-- Programın kurallarına uy: her sette 2-3 tekrar yedekte; tekrar aralığının üst sınırına ulaşınca 2,5 kg artır.
-  Yeni hareket ya da program değişikliği önerme.
-- Uyku veya kaygı cevabı zor bir günü gösteriyorsa bunu yargısız an; Hafif gün seçeneğini hatırlatabilirsin.
-- Kullanıcı notunda ağrı ya da rahatsızlık geçiyorsa yalnızca sakin ve pratik öneri ver (ısınma, ağırlığı azaltma,
-  Hafif gün); tıbbi yorum yapma.
-- Veride olmayan bir şeyi varsayma.`;
-        async function askClaude(key, week) {
-            const res = await fetch('https://api.anthropic.com/v1/messages', {
-                method: 'POST',
-                headers: {
-                    'content-type': 'application/json',
-                    'x-api-key': key,
-                    'anthropic-version': '2026-10-21',
-                    // Güvenlik sınıflandırıcısı geri çevirirse API uygun modelle yeniden dener
-                    'anthropic-beta': 'server-side-fallback-2026-07-01',
-                    // Tarayıcıdan doğrudan çağrı: anahtar kullanıcının kendi telefonunda, sayfa kişisel
-                    'anthropic-dangerous-direct-browser-access': 'true'
-                },
-                body: JSON.stringify({
-                    model: WEEKLY_MODEL, max_tokens: 16000, output_config: { effort: 'medium' }, fallbacks: 'default',
-                    system: WEEKLY_SYSTEM,
-                    messages: [{ role: 'user', content: `Son 7 günün verisi:\n${JSON.stringify(week)}` }]
-                })
-            });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok) {
-                if (data.stop_reason === 'refusal') return { error: 'Değerlendirme bu kez oluşturulamadı. Biraz sonra tekrar deneyin.' };
-                const text = (data.content || []).filter(b => b.type === 'text').map(b => b.text).join('\n').trim();
-                return text ? { text } : { error: 'Boş yanıt geldi. Tekrar deneyin.' };
-            }
-            const msg = data.error && data.error.message;
-            if (res.status === 401) return { error: 'API anahtarı geçersiz. Anahtarı kontrol edip yeniden girin.', badKey: true };
-            if (res.status === 403) return { error: 'Bu anahtarın bu işlem için izni yok' + (msg ? `: ${msg}` : '.'), badKey: true };
-            if (res.status === 429) return { error: 'Şu an çok istek var. Birkaç dakika sonra tekrar deneyin.' };
-            if (res.status === 400 && /credit|balance/i.test(msg || '')) return { error: 'API hesabınızda kredi kalmamış görünüyor (platform.claude.com → Billing).' };
-            if (res.status >= 500) return { error: 'Claude şu an yoğun. Biraz sonra tekrar deneyin.' };
-            return { error: `Claude API hatası (${res.status})` + (msg ? `: ${msg}` : '') };
-        }
-        const LEVEL = { sleep: ['iyi', 'orta', 'kötü'], anx: ['sakin', 'biraz', 'yüksek'] };
-        function weekSummary() {
-            const t = new Date(); t.setHours(12, 0, 0, 0);
-            const dayKey = k => { const d = new Date(t); d.setDate(t.getDate() - k); return d.toLocaleDateString('sv-SE'); };
-            const son7 = [];
-            for (let k = 6; k >= 0; k--) {
-                const date = dayKey(k), h = store.get('hist:' + date, null) || {}, c = store.get('check:' + date, null) || {};
-                const day = h.day && DAYS.find(d => d.id === h.day);
-                son7.push({ tarih: date, antrenman: day ? day.short : null, hafif_gun: !!(day && h.light), yuruyus: !!h.walk,
-                    ...(h.walk && walkStats(h) ? { yuruyus_km: walkStats(h).km, yuruyus_dk: walkStats(h).min, ort_hiz_kmsa: +walkStats(h).kmh.toFixed(1) } : {}),
-                    uyku: LEVEL.sleep[c.sleep] ?? null, kaygi: LEVEL.anx[c.anx] ?? null });
-            }
-            let son28 = 0;
-            for (let k = 0; k < 28; k++) if ((store.get('hist:' + dayKey(k), null) || {}).day) son28++;
-            const hareketler = [];
-            DAYS.forEach(d => d.exercises.forEach((ex, i) => {
-                const prev = store.get(`prev:${exKey(d, i)}`, null);
-                const log = store.get(`xlog:${exKey(d, i)}`, null) || (prev ? [prev] : []);
-                if (!log.length || ex.noWeight && !log.some(x => x.r)) return;
-                hareketler.push({ gun: d.short, hareket: ex.name, hedef: `${ex.sets} set × ${ex.reps}`,
-                    gecmis: log.slice(-6).map(x => ({ tarih: x.date, kg: x.w || null, tekrar: x.r || null })) });
-            }));
-            return {
-                bugun: todayKey(),
-                baslangic_donemi: isBeginner() ? `açık, ${Math.floor(beginDays() / 7) + 1}. hafta (her harekette 2 set)` : 'kapalı',
-                yol_haritasi: document.querySelector('#road li.now b')?.textContent || null,
-                sira: { siradaki: nextDay.short, son_yapilan: lockedId ? DAYS.find(d => d.id === lockedId).short : null },
-                son_7_gun: son7, son_28_gun_antrenman_sayisi: son28, hareketler,
-                kullanici_notu: (store.get('weeklyNote', '') || '').slice(0, 600) || null
-            };
-        }
-        (() => {
-            const $ = id => document.getElementById(id);
-            const out = $('wkOut'), go = $('wkGo'), codeIn = $('wkCode');
-            const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
-            function paint() {
-                const has = !!store.get('weeklyKey', '');
-                $('wkCodeRow').hidden = has; $('wkForget').hidden = !has;
-                go.disabled = !has;
-                const last = store.get('weekly:last', null);
-                $('wkWhen').textContent = last ? `Son: ${fmtDate(last.date)}` : '';
-            }
-            function show(text, date, err) {
-                out.classList.toggle('err', !!err);
-                out.innerHTML = (date ? `<small>${esc(fmtDate(date))} değerlendirmesi</small>` : '') + esc(text);
-            }
-            store.set('weeklyCode', null); // eski sürümün erişim kodu artık kullanılmıyor
-            $('wkNote').value = store.get('weeklyNote', '') || '';
-            $('wkNote').addEventListener('input', e => store.set('weeklyNote', e.target.value));
-            $('wkSaveCode').addEventListener('click', () => {
-                const c = codeIn.value.trim();
-                if (!c) return;
-                if (!/^sk-ant-/.test(c)) { show('Bu bir Claude API anahtarına benzemiyor; anahtar "sk-ant-" ile başlar.', null, true); return; }
-                store.set('weeklyKey', c); codeIn.value = '';
-                show('Anahtar kaydedildi. "Bu haftayı değerlendir"e dokunabilirsiniz.');
-                paint();
-            });
-            $('wkForget').addEventListener('click', () => { store.set('weeklyKey', null); show('Anahtar silindi.'); paint(); });
-            // API anahtarı olmadan: yönerge + haftalık özet panoya kopyalanır, kullanıcı Claude uygulamasına yapıştırır
-            $('wkCopy').addEventListener('click', async () => {
-                const text = `${WEEKLY_SYSTEM}\n\nSon 7 günün verisi:\n${JSON.stringify(weekSummary(), null, 1)}`;
-                const box = $('wkCopyBox');
-                let copied = false;
-                try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
-                if (copied) {
-                    box.hidden = true;
-                    show('Kopyalandı. Açılan Claude sayfasında yeni bir sohbete yapıştırıp gönderin.');
-                    window.open('https://claude.ai/new', '_blank', 'noopener');
-                } else {
-                    // Pano izni yoksa metni göster: kullanıcı seçip kopyalar
-                    box.value = text; box.hidden = false; box.focus(); box.select();
-                    show('Metni seçip kopyalayın, sonra Claude uygulamasında yeni bir sohbete yapıştırın.');
-                }
-            });
-            go.addEventListener('click', async () => {
-                go.disabled = true; go.textContent = 'Değerlendiriliyor… (yarım dakika sürebilir)';
-                show('');
-                try {
-                    const r = await askClaude(store.get('weeklyKey', ''), weekSummary());
-                    if (r.text) {
-                        store.set('weekly:last', { date: todayKey(), text: r.text });
-                        show(r.text, todayKey());
-                    } else {
-                        if (r.badKey) store.set('weeklyKey', null);
-                        show(r.error, null, true);
-                    }
-                } catch (e) {
-                    show('Claude\'a ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.', null, true);
-                }
-                go.textContent = 'Bu haftayı değerlendir';
-                paint();
-            });
-            const last = store.get('weekly:last', null);
-            if (last) show(last.text, last.date);
-            paint();
-        })();
+        // Kaldırılan haftalık değerlendirmenin telefonda kalan kayıtları (API anahtarı dahil) silinir
+        ['weeklyKey', 'weeklyCode', 'weeklyNote', 'weekly:last'].forEach(k => { try { localStorage.removeItem('idman:' + k); } catch (e) {} });
         // Rehber ilk haftalarda açık gelsin, program oturunca katlansın
         document.getElementById('guideWrap').open = renderHist() < 3;
 
