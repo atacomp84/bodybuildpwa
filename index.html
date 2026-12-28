@@ -344,6 +344,8 @@
         .wk-note textarea { display: block; width: 100%; margin-top: 4px; resize: vertical; }
         .wk-go { width: 100%; margin-top: 10px; }
         .wk-go:disabled { opacity: .6; }
+        .wk-alt { width: 100%; justify-content: center; margin-top: 8px; padding: 10px 12px; }
+        .wk-copybox { display: block; width: 100%; margin-top: 8px; border-radius: 10px; padding: 8px; font: inherit; font-size: .72rem; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); }
         .wk-out { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: .86rem; white-space: pre-wrap; }
         .wk-out:empty { display: none; }
         .wk-out.err { color: var(--hl-2); }
@@ -556,6 +558,8 @@
                 <textarea id="wkNote" rows="2" placeholder="Ör. hedefim, bu hafta zorlandığım bir şey"></textarea>
             </label>
             <button class="btn primary wk-go" id="wkGo" type="button">Bu haftayı değerlendir</button>
+            <button class="ghost-btn wk-alt" id="wkCopy" type="button">Anahtarsız: Claude uygulamasında değerlendir</button>
+            <textarea class="wk-copybox" id="wkCopyBox" rows="6" readonly hidden aria-label="Claude'a yapıştırılacak metin"></textarea>
             <div class="wk-out" id="wkOut" role="status"></div>
             <p class="road-note">Son 7 günün özeti (antrenmanlar, kilolar, yürüyüş, uyku ve kaygı cevapları, notunuz) değerlendirme için Claude'a gönderilir. Anahtarınız yalnızca bu telefonda saklanır, yedek dosyasına girmez. <button class="ghost-btn" id="wkForget" type="button" hidden>Anahtarı sil</button></p>
         </details>
@@ -844,7 +848,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 36, date: '28 Aralık 2026' };
+        const APP_VERSION = { number: 37, date: '28 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -1307,6 +1311,22 @@ Kurallar:
                 paint();
             });
             $('wkForget').addEventListener('click', () => { store.set('weeklyKey', null); show('Anahtar silindi.'); paint(); });
+            // API anahtarı olmadan: yönerge + haftalık özet panoya kopyalanır, kullanıcı Claude uygulamasına yapıştırır
+            $('wkCopy').addEventListener('click', async () => {
+                const text = `${WEEKLY_SYSTEM}\n\nSon 7 günün verisi:\n${JSON.stringify(weekSummary(), null, 1)}`;
+                const box = $('wkCopyBox');
+                let copied = false;
+                try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
+                if (copied) {
+                    box.hidden = true;
+                    show('Kopyalandı. Açılan Claude sayfasında yeni bir sohbete yapıştırıp gönderin.');
+                    window.open('https://claude.ai/new', '_blank', 'noopener');
+                } else {
+                    // Pano izni yoksa metni göster: kullanıcı seçip kopyalar
+                    box.value = text; box.hidden = false; box.focus(); box.select();
+                    show('Metni seçip kopyalayın, sonra Claude uygulamasında yeni bir sohbete yapıştırın.');
+                }
+            });
             go.addEventListener('click', async () => {
                 go.disabled = true; go.textContent = 'Değerlendiriliyor… (yarım dakika sürebilir)';
                 show('');

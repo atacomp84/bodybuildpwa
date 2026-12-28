@@ -239,6 +239,13 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     await p.goto(BASE); await p.waitForTimeout(300);
     await p.click('#weekly summary');
     ok(await p.$eval('#wkGo', e => e.disabled) && !(await p.isVisible('#wkForget')), 'anahtar yokken düğme kapalı, Anahtarı sil görünmüyor');
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE.replace(/\/$/, '') });
+    const [popup] = await Promise.all([ctx.waitForEvent('page'), p.click('#wkCopy')]);
+    ok(popup.url().startsWith('https://claude.ai/new') || popup.url() === 'about:blank', 'anahtarsız: Claude açıldı');
+    await popup.close();
+    const clip = await p.evaluate(() => navigator.clipboard.readText());
+    ok(clip.includes('Hastalık, teşhis') && clip.includes('"son_7_gun"'), 'anahtarsız: yönerge ve özet panoda');
+    ok((await p.textContent('#wkOut')).startsWith('Kopyalandı'), 'anahtarsız: kopyalandı mesajı');
     await p.fill('#wkCode', 'yanlis-bicim'); await p.click('#wkSaveCode');
     ok((await p.textContent('#wkOut')).includes('sk-ant-'), 'anahtara benzemeyen değer reddedildi');
     await p.fill('#wkCode', 'sk-ant-deneme'); await p.click('#wkSaveCode');
