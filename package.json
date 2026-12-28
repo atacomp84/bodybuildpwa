@@ -1,8 +1,0 @@
-{
-  "name": "idman",
-  "private": true,
-  "description": "İdman · Sakin Kuvvet — statik PWA; api/ altında haftalık değerlendirme fonksiyonu (Vercel)",
-  "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0"
-  }
-}
