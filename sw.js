@@ -1,4 +1,4 @@
-const CACHE_NAME = 'idman-app-v41'; // Sürüm numarası sayfa sonunda (index.html'deki APP_VERSION ile aynı tutun)
+const CACHE_NAME = 'idman-app-v42'; // Sürüm numarası sayfa sonunda (index.html'deki APP_VERSION ile aynı tutun)
 // Sayfa isteği bu süreden uzun sürerse önbellekteki sayfa açılır
 const NAV_TIMEOUT = 2500;
 // Ana dosyalar
@@ -89,8 +89,8 @@ self.addEventListener('install', event => {
 });
 
 self.addEventListener('fetch', event => {
-  // Sadece http/https isteklerini işle, chrome-extension:// vb. olanları yoksay
-  if (!event.request.url.startsWith('http')) {
+  // Sadece bu sitenin kendi istekleri: başka sitelere (Gemini API vb.) gidenlere hiç karışma, tarayıcı doğrudan yapsın
+  if (!event.request.url.startsWith('http') || new URL(event.request.url).origin !== self.location.origin) {
     return;
   }
 

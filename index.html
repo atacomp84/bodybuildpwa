@@ -860,7 +860,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 41, date: '30 Aralık 2026' };
+        const APP_VERSION = { number: 42, date: '30 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -1288,7 +1288,11 @@ Kurallar:
         async function geminiModels(key) {
             const c = store.get('aiModel', null);
             if (c && Array.isArray(c.names) && Date.now() - c.at < 7 * 864e5) return { names: c.names };
-            const res = await fetch(`${GEMINI}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
+            const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), +window.AI_TIMEOUT_MS || 20000);
+            let res;
+            try { res = await fetch(`${GEMINI}/models?pageSize=200`, { headers: { 'x-goog-api-key': key }, signal: ctl.signal }); }
+            catch (e) { if (e.name === 'AbortError') return { error: 'Gemini\'ye bağlanılamadı (yanıt gelmedi). İnternet bağlantınızı kontrol edip tekrar deneyin.' }; throw e; }
+            finally { clearTimeout(timer); }
             if (!res.ok) return geminiError(res);
             const ver = m => parseFloat(m.name.match(/gemini-([\d.]+)-/)[1]);
             const ok = ((await res.json()).models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent'));
@@ -1298,17 +1302,36 @@ Kurallar:
             store.set('aiModel', { names, at: Date.now() });
             return { names };
         }
-        async function askGemini(key, text) {
+        // İstek askıda kalırsa sonsuza dek beklenmez: deneme başına 40 sn, toplam 100 sn (testler kısaltabilir)
+        const AI_TIMEOUT = +window.AI_TIMEOUT_MS || 40000, AI_TOTAL = AI_TIMEOUT * 2.5;
+        async function askGemini(key, text, onTry) {
             const m = await geminiModels(key);
             if (m.error) return m;
+            const deadline = Date.now() + AI_TOTAL;
             let last = { error: 'Gemini yanıt vermedi. Biraz sonra tekrar deneyin.' };
-            for (const name of m.names) {
+            for (const [i, name] of m.names.entries()) {
+                if (Date.now() > deadline) break;
+                if (onTry) onTry(i + 1, m.names.length);
+                let thinking = true; // kısa yorum için az düşünme; modeli desteklemiyorsa ayarsız yeniden denenir
                 for (let attempt = 0; attempt < 2; attempt++) {
-                    const res = await fetch(`${GEMINI}/${name}:generateContent`, {
-                        method: 'POST',
-                        headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-                        body: JSON.stringify({ systemInstruction: { parts: [{ text: AI_GUIDE }] }, contents: [{ role: 'user', parts: [{ text }] }] })
-                    });
+                    const ctl = new AbortController();
+                    const timer = setTimeout(() => ctl.abort(), Math.max(3000, Math.min(AI_TIMEOUT, deadline - Date.now())));
+                    let res;
+                    try {
+                        res = await fetch(`${GEMINI}/${name}:generateContent`, {
+                            method: 'POST', signal: ctl.signal,
+                            headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+                            body: JSON.stringify({
+                                systemInstruction: { parts: [{ text: AI_GUIDE }] },
+                                contents: [{ role: 'user', parts: [{ text }] }],
+                                ...(thinking ? { generationConfig: { thinkingConfig: { thinkingLevel: 'LOW' } } } : {})
+                            })
+                        });
+                    } catch (e) {
+                        if (e.name !== 'AbortError') throw e;
+                        last = { error: 'Gemini zamanında yanıt vermedi. Biraz sonra tekrar deneyin.' };
+                        break; // askıda kalan model: sıradakine geç
+                    } finally { clearTimeout(timer); }
                     if (res.ok) {
                         const data = await res.json().catch(() => ({}));
                         const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
@@ -1317,6 +1340,7 @@ Kurallar:
                         last = { error: data.promptFeedback && data.promptFeedback.blockReason ? 'Gemini bu isteği yanıtlamadı. Tekrar deneyin.' : 'Boş yanıt geldi. Tekrar deneyin.' };
                         break;
                     }
+                    if (res.status === 400 && thinking && /think/i.test(await res.clone().text())) { thinking = false; attempt--; continue; }
                     last = await geminiError(res);
                     if (res.status === 404) store.set('aiModel', null); // liste eskimiş: bir dahakine yeniden seçilir
                     if (!last.next) return last;        // anahtar / izin / bölge sorunu: diğer modeller de aynı sonucu verir
@@ -1369,10 +1393,10 @@ Kurallar:
                     $('aiLinks').hidden = false;
                     return;
                 }
-                go.disabled = true; go.textContent = 'Gemini yorumluyor… (yoğunsa yarım dakika sürebilir)';
+                go.disabled = true; go.textContent = 'Gemini yorumluyor…';
                 show('');
                 try {
-                    const r = await askGemini(key, data);
+                    const r = await askGemini(key, data, (i, n) => { go.textContent = i === 1 ? 'Gemini yorumluyor…' : `Gemini yoğun, ${i}. model deneniyor (${i}/${n})…`; });
                     if (r.text) {
                         store.set('ai:last', { date: todayKey(), period: label, text: r.text, model: r.model });
                         show(r.text, `${fmtDate(todayKey())} · ${label} yorum · ${r.model}`);

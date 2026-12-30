@@ -234,6 +234,7 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     const ctx = await b.newContext({ acceptDownloads: true, serviceWorkers: 'block' });
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE.replace(/\/$/, '') });
     const p = await page(ctx);
+    await p.addInitScript(() => { window.AI_TIMEOUT_MS = 1200; });
     const G = 'https://generativelanguage.googleapis.com/v1beta';
     const OKREPLY = { status: 200, body: { candidates: [{ content: { parts: [{ text: 'düşünce', thought: true }, { text: 'Bu dönem: 1 antrenman.' }] } }] } };
     let gen = null, genUrl = null, genKey = null, listCalls = 0, genUrls = [], genReply = OKREPLY, genQueue = [];
@@ -243,7 +244,7 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
       { name: 'models/gemini-3-flash-lite', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemini-3.5-flash-preview', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemini-3-pro', supportedGenerationMethods: ['generateContent'] }] }) }); });
-    await p.route(G + '/models/*:generateContent', r => { genUrl = r.request().url(); genUrls.push(genUrl.replace(/^.*models\//, '')); genKey = r.request().headers()['x-goog-api-key']; gen = JSON.parse(r.request().postData()); const rep = genQueue.length ? genQueue.shift() : genReply; r.fulfill({ status: rep.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rep.body) }); });
+    await p.route(G + '/models/*:generateContent', r => { genUrl = r.request().url(); genUrls.push(genUrl.replace(/^.*models\//, '')); genKey = r.request().headers()['x-goog-api-key']; gen = JSON.parse(r.request().postData()); const rep = genQueue.length ? genQueue.shift() : genReply; if (rep.hang) return; r.fulfill({ status: rep.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rep.body) }); });
     await p.goto(BASE); await p.waitForTimeout(300);
     await p.fill('.ex[data-i="2"] [data-w]', '60'); await p.fill('.ex[data-i="2"] [data-r]', '13');
     await doAll(p);
@@ -261,6 +262,15 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     eq(sum.yuruyus, { sayi: 1, toplam_km: 3, toplam_dk: 36, ort_hiz_kmsa: 5 }, 'yürüyüş toplamları');
     eq(sum.hareketler.find(h => h.hareket === 'Leg Press').kayitlar, [{ tarih: '2026-12-21', kg: '60', tekrar: '13' }], 'Leg Press kaydı');
     await p.click('#ai .ai-key > summary');
+    // model listesi askıda kalırsa: süre sınırında açık mesaj (ayrı bir sayfada, liste yanıtsız)
+    {
+      const q = await page(ctx); await q.addInitScript(() => { window.AI_TIMEOUT_MS = 1200; localStorage.setItem('idman:aiKey', JSON.stringify('AIzaASKIDA-uzun-anahtar-00001')); });
+      await q.route(G + '/models?*', () => {});
+      await q.goto(BASE); await q.click('#ai > summary'); await q.click('#aiGo');
+      await q.waitForFunction(() => !document.getElementById('aiGo').disabled, null, { timeout: 10000 });
+      ok((await q.textContent('#aiOut')).includes('bağlanılamadı'), 'model listesi askıda kalınca açık mesaj');
+      await q.close();
+    }
     await p.fill('#aiKey', 'yanlis'); await p.click('#aiSaveKey');
     ok((await p.textContent('#aiOut')).includes('çok kısa'), 'anahtara benzemeyen değer reddedildi');
     await p.fill('#aiKey', 'AQ.Ab8RN6-yeni-bicim-anahtar-01'); await p.click('#aiSaveKey');
@@ -281,6 +291,15 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     genUrls = []; genQueue = [{ status: 429, body: { error: { code: 429, message: 'quota', status: 'RESOURCE_EXHAUSTED' } } }];
     await p.click('#aiGo'); await p.waitForFunction(() => !document.getElementById('aiGo').disabled, null, { timeout: 15000 });
     eq(genUrls, ['gemini-3-flash:generateContent', 'gemini-2.5-flash:generateContent'], 'kota dolunca tekrar beklemeden sıradaki modele geçti');
+    eq(gen.generationConfig, { thinkingConfig: { thinkingLevel: 'LOW' } }, 'düşünme seviyesi düşük gönderiliyor');
+    genUrls = []; genQueue = [{ hang: true }];
+    const t0 = Date.now();
+    await p.click('#aiGo'); await p.waitForFunction(() => !document.getElementById('aiGo').disabled, null, { timeout: 15000 });
+    eq(genUrls, ['gemini-3-flash:generateContent', 'gemini-2.5-flash:generateContent'], 'askıda kalan istek süre sınırında kesilip yedek modele geçti');
+    ok(Date.now() - t0 < 6000 && (await p.textContent('#aiOut')).includes('Bu dönem'), 'askıda kalmadan yorum geldi');
+    genUrls = []; genQueue = [{ status: 400, body: { error: { code: 400, message: 'Thinking level is not supported for this model.', status: 'INVALID_ARGUMENT' } } }];
+    await p.click('#aiGo'); await p.waitForFunction(() => !document.getElementById('aiGo').disabled, null, { timeout: 15000 });
+    ok(genUrls.length === 2 && genUrls[0] === genUrls[1] && gen.generationConfig === undefined, 'düşünme ayarını desteklemeyen model ayarsız yeniden denendi');
     await p.click('#aiGo'); await p.waitForTimeout(400);
     eq(listCalls, 1, 'model listesi bir kez soruldu (önbellek)');
     await p.reload(); await p.waitForTimeout(300);
