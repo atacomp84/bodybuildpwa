@@ -261,12 +261,15 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     eq(sum.hareketler.find(h => h.hareket === 'Leg Press').kayitlar, [{ tarih: '2026-12-21', kg: '60', tekrar: '13' }], 'Leg Press kaydı');
     await p.click('#ai .ai-key > summary');
     await p.fill('#aiKey', 'yanlis'); await p.click('#aiSaveKey');
-    ok((await p.textContent('#aiOut')).includes('AIza'), 'anahtara benzemeyen değer reddedildi');
-    await p.fill('#aiKey', 'AIzaDENEME'); await p.click('#aiSaveKey');
+    ok((await p.textContent('#aiOut')).includes('çok kısa'), 'anahtara benzemeyen değer reddedildi');
+    await p.fill('#aiKey', 'AQ.Ab8RN6-yeni-bicim-anahtar-01'); await p.click('#aiSaveKey');
+    ok(await p.isVisible('#aiForget'), 'AIza ile başlamayan anahtar da kabul edildi');
+    await p.click('#aiForget');
+    await p.fill('#aiKey', 'AIzaDENEME-uzun-anahtar-0001'); await p.click('#aiSaveKey');
     ok(!(await p.isVisible('#aiKeyRow')) && await p.isVisible('#aiForget') && !(await p.isVisible('#aiHow')), 'anahtar kaydedildi');
     await p.click('#aiGo'); await p.waitForTimeout(500);
     ok(genUrl && genUrl.endsWith('/models/gemini-3-flash:generateContent'), 'en yeni kararlı Flash seçildi (lite/preview/pro değil)');
-    eq(genKey, 'AIzaDENEME', 'anahtar başlıkta');
+    eq(genKey, 'AIzaDENEME-uzun-anahtar-0001', 'anahtar başlıkta');
     ok(gen.systemInstruction.parts[0].text.includes('Hastalık, teşhis') && gen.contents[0].parts[0].text.includes('son 30 gün'), 'istek biçimi');
     eq((await p.textContent('#aiOut')).replace(/^.*yorum/, ''), 'Bu dönem: 1 antrenman.', 'yorum gösterildi (düşünce kısmı gizli)');
     await p.click('#aiGo'); await p.waitForTimeout(400);
@@ -281,7 +284,7 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     genReply = { status: 429, body: { error: { code: 429, message: 'quota', status: 'RESOURCE_EXHAUSTED' } } };
     await p.click('#aiGo'); await p.waitForTimeout(400);
     ok((await p.textContent('#aiOut')).includes('kota'), 'kota mesajı');
-    eq(await ls(p, 'aiKey'), 'AIzaDENEME', 'kotada anahtar silinmedi');
+    eq(await ls(p, 'aiKey'), 'AIzaDENEME-uzun-anahtar-0001', 'kotada anahtar silinmedi');
     genReply = { status: 400, body: { error: { code: 400, message: 'API key not valid', status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } } };
     await p.click('#aiGo'); await p.waitForTimeout(400);
     eq(await p.textContent('#aiOut'), 'Gemini anahtarı geçersiz. Anahtarı kontrol edip yeniden girin.', 'geçersiz anahtar mesajı');

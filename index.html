@@ -569,7 +569,7 @@
                 <summary>Gemini anahtarı (isteğe bağlı)</summary>
                 <p>Kendi Gemini API anahtarınızı girerseniz yorum kopyalamadan, doğrudan burada görünür. Anahtar yalnızca bu telefonda saklanır, yedek dosyasına girmez. Anahtarı <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> adresinden alabilirsiniz.</p>
                 <div class="ai-key-row" id="aiKeyRow">
-                    <input id="aiKey" type="password" placeholder="AIza…" autocomplete="off" aria-label="Gemini API anahtarı">
+                    <input id="aiKey" type="password" placeholder="Gemini API anahtarı" autocomplete="off" aria-label="Gemini API anahtarı">
                     <button class="ghost-btn" id="aiSaveKey" type="button">Kaydet</button>
                 </div>
                 <p id="aiKeyOn" hidden>Anahtar kayıtlı: yorumlar Gemini'den doğrudan gelir. <button class="ghost-btn" id="aiForget" type="button">Anahtarı sil</button></p>
@@ -860,7 +860,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 39, date: '30 Aralık 2026' };
+        const APP_VERSION = { number: 40, date: '30 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -1329,7 +1329,8 @@ Kurallar:
             $('aiSaveKey').addEventListener('click', () => {
                 const k = $('aiKey').value.trim();
                 if (!k) return;
-                if (!/^AIza/.test(k)) { show('Bu bir Gemini API anahtarına benzemiyor; anahtar "AIza" ile başlar.', null, true); return; }
+                // Biçim Google'a göre değişebilir: yalnızca belirgin yanlışlar engellenir, gerisine Google karar verir
+                if (k.length < 20 || /\s/.test(k)) { show('Bu bir API anahtarına benzemiyor (çok kısa ya da içinde boşluk var). Anahtarın tamamını kopyalayıp yapıştırın.', null, true); return; }
                 store.set('aiKey', k); store.set('aiModel', null); $('aiKey').value = '';
                 show('Anahtar kaydedildi. "Yorum al"a dokunduğunuzda yorum burada görünecek.');
                 paint();
