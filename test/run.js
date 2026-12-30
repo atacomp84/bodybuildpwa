@@ -235,14 +235,15 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE.replace(/\/$/, '') });
     const p = await page(ctx);
     const G = 'https://generativelanguage.googleapis.com/v1beta';
-    let gen = null, genUrl = null, genKey = null, listCalls = 0, genReply = { status: 200, body: { candidates: [{ content: { parts: [{ text: 'düşünce', thought: true }, { text: 'Bu dönem: 1 antrenman.' }] } }] } };
+    const OKREPLY = { status: 200, body: { candidates: [{ content: { parts: [{ text: 'düşünce', thought: true }, { text: 'Bu dönem: 1 antrenman.' }] } }] } };
+    let gen = null, genUrl = null, genKey = null, listCalls = 0, genUrls = [], genReply = OKREPLY, genQueue = [];
     await p.route(G + '/models?*', r => { listCalls++; r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ models: [
       { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemini-3-flash', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemini-3-flash-lite', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemini-3.5-flash-preview', supportedGenerationMethods: ['generateContent'] },
       { name: 'models/gemini-3-pro', supportedGenerationMethods: ['generateContent'] }] }) }); });
-    await p.route(G + '/models/*:generateContent', r => { genUrl = r.request().url(); genKey = r.request().headers()['x-goog-api-key']; gen = JSON.parse(r.request().postData()); r.fulfill({ status: genReply.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(genReply.body) }); });
+    await p.route(G + '/models/*:generateContent', r => { genUrl = r.request().url(); genUrls.push(genUrl.replace(/^.*models\//, '')); genKey = r.request().headers()['x-goog-api-key']; gen = JSON.parse(r.request().postData()); const rep = genQueue.length ? genQueue.shift() : genReply; r.fulfill({ status: rep.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(rep.body) }); });
     await p.goto(BASE); await p.waitForTimeout(300);
     await p.fill('.ex[data-i="2"] [data-w]', '60'); await p.fill('.ex[data-i="2"] [data-r]', '13');
     await doAll(p);
@@ -271,7 +272,15 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     ok(genUrl && genUrl.endsWith('/models/gemini-3-flash:generateContent'), 'en yeni kararlı Flash seçildi (lite/preview/pro değil)');
     eq(genKey, 'AIzaDENEME-uzun-anahtar-0001', 'anahtar başlıkta');
     ok(gen.systemInstruction.parts[0].text.includes('Hastalık, teşhis') && gen.contents[0].parts[0].text.includes('son 30 gün'), 'istek biçimi');
-    eq((await p.textContent('#aiOut')).replace(/^.*yorum/, ''), 'Bu dönem: 1 antrenman.', 'yorum gösterildi (düşünce kısmı gizli)');
+    eq((await p.textContent('#aiOut')).replace(/^.*gemini-3-flash/, ''), 'Bu dönem: 1 antrenman.', 'yorum gösterildi (düşünce kısmı gizli, model adı başlıkta)');
+    const BUSY = { status: 503, body: { error: { code: 503, message: 'The model is overloaded. Please try again later.', status: 'UNAVAILABLE' } } };
+    genUrls = []; genQueue = [BUSY, BUSY];
+    await p.click('#aiGo'); await p.waitForFunction(() => !document.getElementById('aiGo').disabled, null, { timeout: 15000 });
+    eq(genUrls, ['gemini-3-flash:generateContent', 'gemini-3-flash:generateContent', 'gemini-2.5-flash:generateContent'], 'yoğunlukta bir kez tekrar, sonra yedek modele geçti');
+    ok((await p.textContent('#aiOut')).includes('gemini-2.5-flash'), 'yedek modelin yorumu gösterildi');
+    genUrls = []; genQueue = [{ status: 429, body: { error: { code: 429, message: 'quota', status: 'RESOURCE_EXHAUSTED' } } }];
+    await p.click('#aiGo'); await p.waitForFunction(() => !document.getElementById('aiGo').disabled, null, { timeout: 15000 });
+    eq(genUrls, ['gemini-3-flash:generateContent', 'gemini-2.5-flash:generateContent'], 'kota dolunca tekrar beklemeden sıradaki modele geçti');
     await p.click('#aiGo'); await p.waitForTimeout(400);
     eq(listCalls, 1, 'model listesi bir kez soruldu (önbellek)');
     await p.reload(); await p.waitForTimeout(300);
@@ -282,11 +291,13 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     ok(!('idman:aiKey' in dd) && !('idman:aiModel' in dd), 'Gemini anahtarı yedeğe girmiyor');
     await p.click('#ai > summary');
     genReply = { status: 429, body: { error: { code: 429, message: 'quota', status: 'RESOURCE_EXHAUSTED' } } };
-    await p.click('#aiGo'); await p.waitForTimeout(400);
-    ok((await p.textContent('#aiOut')).includes('kota'), 'kota mesajı');
+    await p.click('#aiGo'); await p.waitForFunction(() => !document.getElementById('aiGo').disabled, null, { timeout: 15000 });
+    ok((await p.textContent('#aiOut')).includes('kota') && (await p.textContent('#aiOut')).includes('Google: quota'), 'tüm modellerde kota: mesaj ve Google ayrıntısı');
     eq(await ls(p, 'aiKey'), 'AIzaDENEME-uzun-anahtar-0001', 'kotada anahtar silinmedi');
     genReply = { status: 400, body: { error: { code: 400, message: 'API key not valid', status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } } };
-    await p.click('#aiGo'); await p.waitForTimeout(400);
+    genUrls = [];
+    await p.click('#aiGo'); await p.waitForFunction(() => !document.getElementById('aiGo').disabled, null, { timeout: 15000 });
+    eq(genUrls.length, 1, 'geçersiz anahtarda diğer modeller denenmedi');
     eq(await p.textContent('#aiOut'), 'Gemini anahtarı geçersiz. Anahtarı kontrol edip yeniden girin.', 'geçersiz anahtar mesajı');
     ok(await p.isVisible('#aiHow'), 'geçersiz anahtarda kopyalama yoluna dönüldü');
     ok(!p.errs.length, 'konsol hatası yok ' + p.errs.join(' | '));
