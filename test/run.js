@@ -229,6 +229,66 @@ async function doAll(p) { const n = await p.$$eval('.ex', e => e.length); for (l
     ok(!p.errs.length, 'konsol hatası yok ' + p.errs.join(' | '));
     await ctx.close();
   }
+  cur = 'Yapay zekâ yorumu';
+  {
+    const ctx = await b.newContext({ acceptDownloads: true, serviceWorkers: 'block' });
+    await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE.replace(/\/$/, '') });
+    const p = await page(ctx);
+    const G = 'https://generativelanguage.googleapis.com/v1beta';
+    let gen = null, genUrl = null, genKey = null, listCalls = 0, genReply = { status: 200, body: { candidates: [{ content: { parts: [{ text: 'düşünce', thought: true }, { text: 'Bu dönem: 1 antrenman.' }] } }] } };
+    await p.route(G + '/models?*', r => { listCalls++; r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ models: [
+      { name: 'models/gemini-2.5-flash', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-3-flash', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-3-flash-lite', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-3.5-flash-preview', supportedGenerationMethods: ['generateContent'] },
+      { name: 'models/gemini-3-pro', supportedGenerationMethods: ['generateContent'] }] }) }); });
+    await p.route(G + '/models/*:generateContent', r => { genUrl = r.request().url(); genKey = r.request().headers()['x-goog-api-key']; gen = JSON.parse(r.request().postData()); r.fulfill({ status: genReply.status, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(genReply.body) }); });
+    await p.goto(BASE); await p.waitForTimeout(300);
+    await p.fill('.ex[data-i="2"] [data-w]', '60'); await p.fill('.ex[data-i="2"] [data-r]', '13');
+    await doAll(p);
+    await p.click('#walkToday'); await p.fill('.walk-log [data-walk="km"]', '3'); await p.fill('.walk-log [data-walk="min"]', '36');
+    await p.click('#ai > summary');
+    ok(await p.isVisible('#aiHow') && !(await p.isVisible('#aiLinks')), 'anahtarsız: yönerge görünüyor');
+    await p.click('#aiGo');
+    let clip = await p.evaluate(() => navigator.clipboard.readText());
+    ok(clip.includes('Hastalık, teşhis') && clip.includes('"donem": "son 7 gün"'), 'haftalık: yönerge ve özet panoda');
+    ok(await p.isVisible('#aiLinks'), 'kopyalayınca Gemini/Claude/ChatGPT kısayolları çıktı');
+    await p.click('#ai [data-period="30"]'); await p.click('#aiGo');
+    clip = await p.evaluate(() => navigator.clipboard.readText());
+    const sum = JSON.parse(clip.slice(clip.indexOf('{')));
+    eq([sum.donem, sum.antrenman_sayisi, sum.hedef_antrenman_sayisi], ['son 30 gün', 1, 13], 'aylık özet');
+    eq(sum.yuruyus, { sayi: 1, toplam_km: 3, toplam_dk: 36, ort_hiz_kmsa: 5 }, 'yürüyüş toplamları');
+    eq(sum.hareketler.find(h => h.hareket === 'Leg Press').kayitlar, [{ tarih: '2026-12-21', kg: '60', tekrar: '13' }], 'Leg Press kaydı');
+    await p.click('#ai .ai-key > summary');
+    await p.fill('#aiKey', 'yanlis'); await p.click('#aiSaveKey');
+    ok((await p.textContent('#aiOut')).includes('AIza'), 'anahtara benzemeyen değer reddedildi');
+    await p.fill('#aiKey', 'AIzaDENEME'); await p.click('#aiSaveKey');
+    ok(!(await p.isVisible('#aiKeyRow')) && await p.isVisible('#aiForget') && !(await p.isVisible('#aiHow')), 'anahtar kaydedildi');
+    await p.click('#aiGo'); await p.waitForTimeout(500);
+    ok(genUrl && genUrl.endsWith('/models/gemini-3-flash:generateContent'), 'en yeni kararlı Flash seçildi (lite/preview/pro değil)');
+    eq(genKey, 'AIzaDENEME', 'anahtar başlıkta');
+    ok(gen.systemInstruction.parts[0].text.includes('Hastalık, teşhis') && gen.contents[0].parts[0].text.includes('son 30 gün'), 'istek biçimi');
+    eq((await p.textContent('#aiOut')).replace(/^.*yorum/, ''), 'Bu dönem: 1 antrenman.', 'yorum gösterildi (düşünce kısmı gizli)');
+    await p.click('#aiGo'); await p.waitForTimeout(400);
+    eq(listCalls, 1, 'model listesi bir kez soruldu (önbellek)');
+    await p.reload(); await p.waitForTimeout(300);
+    ok((await p.textContent('#aiOut')).includes('Bu dönem: 1 antrenman.'), 'son yorum yenilemede duruyor');
+    const [dl] = await Promise.all([p.waitForEvent('download'), p.click('#exportData')]);
+    const f = path.join(SHOTS, 'yedek3.json'); await dl.saveAs(f);
+    const dd = JSON.parse(fs.readFileSync(f, 'utf8')).data;
+    ok(!('idman:aiKey' in dd) && !('idman:aiModel' in dd), 'Gemini anahtarı yedeğe girmiyor');
+    await p.click('#ai > summary');
+    genReply = { status: 429, body: { error: { code: 429, message: 'quota', status: 'RESOURCE_EXHAUSTED' } } };
+    await p.click('#aiGo'); await p.waitForTimeout(400);
+    ok((await p.textContent('#aiOut')).includes('kota'), 'kota mesajı');
+    eq(await ls(p, 'aiKey'), 'AIzaDENEME', 'kotada anahtar silinmedi');
+    genReply = { status: 400, body: { error: { code: 400, message: 'API key not valid', status: 'INVALID_ARGUMENT', details: [{ reason: 'API_KEY_INVALID' }] } } };
+    await p.click('#aiGo'); await p.waitForTimeout(400);
+    eq(await p.textContent('#aiOut'), 'Gemini anahtarı geçersiz. Anahtarı kontrol edip yeniden girin.', 'geçersiz anahtar mesajı');
+    ok(await p.isVisible('#aiHow'), 'geçersiz anahtarda kopyalama yoluna dönüldü');
+    ok(!p.errs.length, 'konsol hatası yok ' + p.errs.join(' | '));
+    await ctx.close();
+  }
   cur = 'Eski veri taşıma';
   {
     const ctx = await b.newContext({ serviceWorkers: 'block' });

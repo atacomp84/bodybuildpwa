@@ -342,6 +342,20 @@
         .walk-log input { width: 64px; height: 36px; border-radius: 10px; padding: 0 8px; text-align: center; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font: inherit; font-weight: 700; font-size: .9rem; }
         .walk-log input:focus { outline: none; border-color: var(--green); }
         .walk-speed { font-weight: 700; color: var(--green); }
+        .ai-period { display: flex; gap: 6px; margin-top: 10px; }
+        .ai-go { width: 100%; margin-top: 10px; }
+        .ai-go:disabled { opacity: .6; }
+        .ai-out { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--border); font-size: .86rem; white-space: pre-wrap; }
+        .ai-out:empty { display: none; }
+        .ai-out.err { color: var(--hl-2); }
+        .ai-out small { display: block; margin-bottom: 6px; color: var(--faint); }
+        .ai-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+        .ai-links a { text-decoration: none; }
+        .ai-copybox { display: block; width: 100%; margin-top: 8px; border-radius: 10px; padding: 8px; font: inherit; font-size: .72rem; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); }
+        .ai-key { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: .78rem; color: var(--muted); }
+        .ai-key summary { font-size: .8rem; font-weight: 600; color: var(--accent); }
+        .ai-key-row { display: flex; gap: 8px; margin-top: 8px; }
+        .ai-key-row input { flex: 1; min-width: 0; height: 40px; border-radius: 10px; padding: 0 10px; background: var(--surface-2); border: 1.5px solid var(--border); color: var(--text); font: inherit; font-size: .86rem; }
         .walk-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 10px; font-size: .82rem; font-weight: 700; border: 1.5px solid var(--green); background: transparent; color: var(--green); }
         .walk-btn[aria-pressed="true"] { background: var(--green); color: #fff; }
 
@@ -532,6 +546,34 @@
                 <li data-from="180"><b>6-12. ay · Değerlendirme</b>Program sürer. Uyku ve düzen iyiyken çoğu harekette 3-4 hafta ne kilo ne tekrar artıyorsa bir sonraki programa geçme zamanı.</li>
             </ol>
             <p class="road-note">Her aşamada: haftada 3 antrenman, boş günlerde 30 dk yürüyüş, setlerde 2-3 tekrar yedekte.</p>
+        </details>
+
+        <!-- Yapay zekâ yorumu: anahtar yoksa özet kopyalanır, kişi kendi yapay zekâ uygulamasına yapıştırır;
+             Gemini anahtarı girilmişse yorum doğrudan burada görünür (sunucu yok, anahtar yalnızca telefonda) -->
+        <details class="road" id="ai">
+            <summary><b>🤖 Yapay zekâ yorumu</b><small id="aiWhen"></small></summary>
+            <div class="ai-period" role="group" aria-label="Dönem">
+                <button class="chk" type="button" data-period="7" aria-pressed="true">Haftalık</button>
+                <button class="chk" type="button" data-period="30" aria-pressed="false">Aylık</button>
+            </div>
+            <button class="btn primary ai-go" id="aiGo" type="button">Yorum al</button>
+            <div class="ai-out" id="aiOut" role="status"></div>
+            <textarea class="ai-copybox" id="aiCopyBox" rows="6" readonly hidden aria-label="Yapay zekâya yapıştırılacak metin"></textarea>
+            <div class="ai-links" id="aiLinks" hidden>
+                <a class="ghost-btn" href="https://gemini.google.com/app" target="_blank" rel="noopener">Gemini'yi aç</a>
+                <a class="ghost-btn" href="https://claude.ai/new" target="_blank" rel="noopener">Claude'u aç</a>
+                <a class="ghost-btn" href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT'yi aç</a>
+            </div>
+            <p class="road-note" id="aiHow">Nasıl kullanılır: Dönemi seçip <b>Yorum al</b>'a dokunun. Antrenman özetiniz yönergesiyle birlikte kopyalanır. Gemini, Claude ya da ChatGPT uygulamanızı açın, yeni bir sohbete yapıştırıp gönderin.</p>
+            <details class="ai-key">
+                <summary>Gemini anahtarı (isteğe bağlı)</summary>
+                <p>Kendi Gemini API anahtarınızı girerseniz yorum kopyalamadan, doğrudan burada görünür. Anahtar yalnızca bu telefonda saklanır, yedek dosyasına girmez. Anahtarı <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> adresinden alabilirsiniz.</p>
+                <div class="ai-key-row" id="aiKeyRow">
+                    <input id="aiKey" type="password" placeholder="AIza…" autocomplete="off" aria-label="Gemini API anahtarı">
+                    <button class="ghost-btn" id="aiSaveKey" type="button">Kaydet</button>
+                </div>
+                <p id="aiKeyOn" hidden>Anahtar kayıtlı: yorumlar Gemini'den doğrudan gelir. <button class="ghost-btn" id="aiForget" type="button">Anahtarı sil</button></p>
+            </details>
         </details>
 
         <!-- Gün sekmeleri -->
@@ -818,7 +860,7 @@
     <!-- UYGULAMA -->
     <script>
         // Sürüm: her güncellemede bunu ve sw.js'deki CACHE_NAME numarasını birlikte artırın
-        const APP_VERSION = { number: 38, date: '28 Aralık 2026' };
+        const APP_VERSION = { number: 39, date: '30 Aralık 2026' };
         (async () => {
             const el = document.getElementById('appVersion');
             el.textContent = `Sürüm ${APP_VERSION.number} · ${APP_VERSION.date}`;
@@ -864,7 +906,7 @@
         // --- Verileri dışa / içe aktar (adres ya da telefon değişince taşımak için) ---
         // localStorage adrese bağlıdır: vercel.app'teki kayıtlar github.io'da görünmez, elle taşınır.
         (() => {
-            const SKIP = /^idman:(timer|installLater)$/; // geçici / cihaza özgü kayıtlar taşınmaz
+            const SKIP = /^idman:(timer|installLater|aiKey|aiModel)$/; // geçici / cihaza özgü / gizli kayıtlar taşınmaz
             const msgEl = document.getElementById('dataMsg');
             const importBtn = document.getElementById('importData');
             const fileIn = document.getElementById('importFile');
@@ -1169,6 +1211,167 @@
         }
         // Kaldırılan haftalık değerlendirmenin telefonda kalan kayıtları (API anahtarı dahil) silinir
         ['weeklyKey', 'weeklyCode', 'weeklyNote', 'weekly:last'].forEach(k => { try { localStorage.removeItem('idman:' + k); } catch (e) {} });
+        // --- Yapay zekâ yorumu ---
+        const AI_GUIDE = `Sen sakin ve cesaret verici bir antrenman koçusun. Kullanıcı yeni başlayan biri ve haftada 3 gün,
+tüm vücut, makine ağırlıklı bir program yapıyor (A / B / C günleri, sırayla). Aşağıda bir dönemin (son 7 ya da son 30 gün)
+verisi JSON olarak var.
+
+Türkçe ve "siz" diliyle, haftalık dönemde en fazla 200, aylık dönemde en fazla 300 kelime yaz. Düz metin kullan:
+başlık için satır başında birkaç kelime ve iki nokta, maddeler için "- ". Markdown işareti (#, **) kullanma.
+
+Sıra:
+Bu dönem: Neler iyi gitti; veriden somut örnekle (antrenman sayısı / hedef, yürüyüş km ve hız, tamamlanan günler).
+Gelişim: Hareketlerde kilo ve tekrar değişimi, yürüyüş hızındaki değişim. Önceki kayıt yoksa bunu açıkça söyle; uydurma.
+Önümüzdeki dönem: En fazla 3 küçük, uygulanabilir öneri.
+
+Kurallar:
+- Hastalık, teşhis, tıbbi risk ya da belirti adı verme. Korkutucu, suçlayıcı ya da baskı kuran ifade kullanma.
+- Kaçırılan antrenmanı normal karşıla; "gelmek yeter" yaklaşımını koru.
+- Programın kurallarına uy: her sette 2-3 tekrar yedekte; tekrar aralığının üst sınırına ulaşınca 2,5 kg artır.
+  Yeni hareket ya da program değişikliği önerme.
+- Uyku veya kaygı cevabı zor günleri gösteriyorsa bunu yargısız an; Hafif gün seçeneğini hatırlatabilirsin.
+- Veride olmayan bir şeyi varsayma.`;
+        const LEVEL = { sleep: ['iyi', 'orta', 'kötü'], anx: ['sakin', 'biraz', 'yüksek'] };
+        const round1 = n => Math.round(n * 10) / 10;
+        function aiSummary(n) {
+            const t = new Date(); t.setHours(12, 0, 0, 0);
+            const dayKey = k => { const d = new Date(t); d.setDate(t.getDate() - k); return d.toLocaleDateString('sv-SE'); };
+            const from = dayKey(n - 1);
+            const gunler = [];
+            let antrenman = 0, hafif = 0, yur = 0, km = 0, dk = 0;
+            for (let k = n - 1; k >= 0; k--) {
+                const date = dayKey(k), h = store.get('hist:' + date, null) || {}, c = store.get('check:' + date, null) || {};
+                const day = h.day && DAYS.find(d => d.id === h.day), st = h.walk && walkStats(h);
+                if (!day && !h.walk && c.sleep == null && c.anx == null) continue; // boş günler yazılmaz
+                if (day) { antrenman++; if (h.light) hafif++; }
+                if (h.walk) { yur++; if (st) { km += st.km; dk += st.min; } }
+                gunler.push({ tarih: date, antrenman: day ? day.short : null, hafif_gun: !!(day && h.light), yuruyus: !!h.walk,
+                    ...(st ? { yuruyus_km: st.km, yuruyus_dk: st.min, ort_hiz_kmsa: round1(st.kmh) } : {}),
+                    uyku: LEVEL.sleep[c.sleep] ?? null, kaygi: LEVEL.anx[c.anx] ?? null });
+            }
+            const hareketler = [];
+            DAYS.forEach(d => d.exercises.forEach((ex, i) => {
+                const prev = store.get(`prev:${exKey(d, i)}`, null);
+                const log = store.get(`xlog:${exKey(d, i)}`, null) || (prev ? [prev] : []);
+                const inside = log.filter(x => x.date >= from), before = log.filter(x => x.date < from).pop();
+                if (!inside.length) return;
+                hareketler.push({ gun: d.short, hareket: ex.name, hedef: `${ex.sets} set × ${ex.reps}`,
+                    donem_oncesi: before ? { tarih: before.date, kg: before.w || null, tekrar: before.r || null } : null,
+                    kayitlar: inside.map(x => ({ tarih: x.date, kg: x.w || null, tekrar: x.r || null })) });
+            }));
+            return {
+                donem: n === 7 ? 'son 7 gün' : 'son 30 gün', bugun: todayKey(),
+                antrenman_sayisi: antrenman, hedef_antrenman_sayisi: Math.round(n / 7 * 3), hafif_gun_sayisi: hafif,
+                yuruyus: { sayi: yur, toplam_km: round1(km), toplam_dk: dk, ort_hiz_kmsa: km && dk ? round1(km / (dk / 60)) : null },
+                baslangic_donemi: isBeginner() ? `açık, ${Math.floor(beginDays() / 7) + 1}. hafta (her harekette 2 set)` : 'kapalı',
+                yol_haritasi: document.querySelector('#road li.now b')?.textContent || null,
+                gunler, hareketler
+            };
+        }
+        // Gemini: model adı sabit yazılmaz; anahtarın erişebildiği en yeni kararlı "gemini-X-flash" seçilir (haftada bir yenilenir)
+        const GEMINI = 'https://generativelanguage.googleapis.com/v1beta';
+        async function geminiError(res) {
+            const e = (await res.json().catch(() => ({}))).error || {};
+            const reason = (e.details || []).map(x => x.reason).find(Boolean);
+            if (reason === 'API_KEY_INVALID' || res.status === 401) return { error: 'Gemini anahtarı geçersiz. Anahtarı kontrol edip yeniden girin.', badKey: true };
+            if (res.status === 403) return { error: 'Bu anahtarın Gemini API için izni yok. Anahtarı aistudio.google.com/apikey adresinden yeniden alın.', badKey: true };
+            if (res.status === 429) return { error: 'Gemini kullanım kotası doldu. Biraz sonra ya da yarın tekrar deneyin.' };
+            if (/location/i.test(e.message || '')) return { error: 'Gemini API bulunduğunuz bölgede bu anahtarla kullanılamıyor.' };
+            if (res.status >= 500) return { error: 'Gemini şu an yoğun. Biraz sonra tekrar deneyin.' };
+            return { error: `Gemini hatası (${res.status})` + (e.message ? `: ${e.message}` : '') };
+        }
+        async function geminiModel(key) {
+            const c = store.get('aiModel', null);
+            if (c && Date.now() - c.at < 7 * 864e5) return { name: c.name };
+            const res = await fetch(`${GEMINI}/models?pageSize=200`, { headers: { 'x-goog-api-key': key } });
+            if (!res.ok) return geminiError(res);
+            const ver = m => parseFloat(m.name.match(/gemini-([\d.]+)-flash$/)[1]);
+            const ms = ((await res.json()).models || [])
+                .filter(m => /^models\/gemini-[\d.]+-flash$/.test(m.name) && (m.supportedGenerationMethods || []).includes('generateContent'))
+                .sort((a, b) => ver(b) - ver(a));
+            const name = ms.length ? ms[0].name : 'models/gemini-flash-latest';
+            store.set('aiModel', { name, at: Date.now() });
+            return { name };
+        }
+        async function askGemini(key, text) {
+            const m = await geminiModel(key);
+            if (m.error) return m;
+            const res = await fetch(`${GEMINI}/${m.name}:generateContent`, {
+                method: 'POST',
+                headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+                body: JSON.stringify({ systemInstruction: { parts: [{ text: AI_GUIDE }] }, contents: [{ role: 'user', parts: [{ text }] }] })
+            });
+            if (res.status === 404) store.set('aiModel', null); // model kaldırılmışsa bir dahakine yeniden seçilir
+            if (!res.ok) return geminiError(res);
+            const data = await res.json().catch(() => ({}));
+            const parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+            const out = parts.filter(p => p.text && !p.thought).map(p => p.text).join('').trim();
+            if (out) return { text: out };
+            return { error: data.promptFeedback && data.promptFeedback.blockReason ? 'Gemini bu isteği yanıtlamadı. Tekrar deneyin.' : 'Boş yanıt geldi. Tekrar deneyin.' };
+        }
+        (() => {
+            const $ = id => document.getElementById(id);
+            const out = $('aiOut'), go = $('aiGo');
+            let period = 7;
+            const fmtDate = d => new Date(d + 'T12:00').toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' });
+            const show = (text, head, err) => { out.classList.toggle('err', !!err); out.innerHTML = (head ? `<small>${esc(head)}</small>` : '') + esc(text); };
+            function paint() {
+                const has = !!store.get('aiKey', '');
+                $('aiKeyRow').hidden = has; $('aiKeyOn').hidden = !has;
+                $('aiHow').hidden = has;
+                const last = store.get('ai:last', null);
+                $('aiWhen').textContent = last ? `Son: ${fmtDate(last.date)}` : '';
+            }
+            document.querySelectorAll('#ai [data-period]').forEach(b => b.addEventListener('click', () => {
+                period = +b.dataset.period;
+                document.querySelectorAll('#ai [data-period]').forEach(x => x.setAttribute('aria-pressed', x === b));
+            }));
+            $('aiSaveKey').addEventListener('click', () => {
+                const k = $('aiKey').value.trim();
+                if (!k) return;
+                if (!/^AIza/.test(k)) { show('Bu bir Gemini API anahtarına benzemiyor; anahtar "AIza" ile başlar.', null, true); return; }
+                store.set('aiKey', k); store.set('aiModel', null); $('aiKey').value = '';
+                show('Anahtar kaydedildi. "Yorum al"a dokunduğunuzda yorum burada görünecek.');
+                paint();
+            });
+            $('aiForget').addEventListener('click', () => { store.set('aiKey', null); store.set('aiModel', null); show('Anahtar silindi.'); paint(); });
+            go.addEventListener('click', async () => {
+                const label = period === 7 ? 'Haftalık' : 'Aylık';
+                const data = `Dönem verisi:\n${JSON.stringify(aiSummary(period), null, 1)}`;
+                const key = store.get('aiKey', '');
+                $('aiCopyBox').hidden = true;
+                if (!key) {
+                    // Anahtarsız: yönerge + veri panoya; kişi kendi yapay zekâ uygulamasına yapıştırır
+                    const text = `Aşağıdaki yönergeye göre antrenman verimi yorumla.\n\n${AI_GUIDE}\n\n${data}`;
+                    let copied = false;
+                    try { await navigator.clipboard.writeText(text); copied = true; } catch (e) {}
+                    if (!copied) { const box = $('aiCopyBox'); box.value = text; box.hidden = false; box.focus(); box.select(); }
+                    show(copied ? `${label} özet kopyalandı. Aşağıdan bir yapay zekâ uygulaması açın, yeni sohbete yapıştırıp gönderin.`
+                        : 'Metni seçip kopyalayın, sonra yapay zekâ uygulamanızda yeni bir sohbete yapıştırın.');
+                    $('aiLinks').hidden = false;
+                    return;
+                }
+                go.disabled = true; go.textContent = 'Gemini yorumluyor…';
+                show('');
+                try {
+                    const r = await askGemini(key, data);
+                    if (r.text) {
+                        store.set('ai:last', { date: todayKey(), period: label, text: r.text });
+                        show(r.text, `${fmtDate(todayKey())} · ${label} yorum`);
+                    } else {
+                        if (r.badKey) store.set('aiKey', null);
+                        show(r.error, null, true);
+                    }
+                } catch (e) {
+                    show('Gemini\'ye ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin.', null, true);
+                }
+                go.disabled = false; go.textContent = 'Yorum al';
+                paint();
+            });
+            const last = store.get('ai:last', null);
+            if (last && store.get('aiKey', '')) show(last.text, `${fmtDate(last.date)} · ${last.period} yorum`);
+            paint();
+        })();
         // Rehber ilk haftalarda açık gelsin, program oturunca katlansın
         document.getElementById('guideWrap').open = renderHist() < 3;
 
